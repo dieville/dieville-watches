@@ -1142,3 +1142,26 @@ body.hoje-on header.hero, body.hoje-on #dirCards, body.hoje-on #energiaBox, body
 .card.tile.apagado .tl-po{ opacity:.4; } .card.tile.apagado .tl-tt{ color:var(--text-dim); }
 .tl-add{ display:flex; align-items:center; justify-content:center; gap:4px; width:100%; min-height:44px; margin-top:6px; border-radius:14px; border:1px solid #7e7860; background:#211f17; color:var(--text); font:600 12px 'Inter',sans-serif; cursor:pointer; white-space:nowrap; padding:0 4px; }
 @media (max-width:699px){ .tl-add{ font-size:11px; gap:3px; } .tl-add svg{ width:14px; height:14px; } }
+
+/* ---------- Navegação com quatro destinos (onda a, passo 4, 23/12) ---------- */
+body.tw-nav-on .topbar .tabs, body.tw-nav-on .topbar .add-btn, body.tw-nav-on .topbar .fb-top{ display:none !important; }
+.tw-nav{ position:fixed; z-index:60; left:12px; right:12px; bottom:calc(10px + env(safe-area-inset-bottom)); display:grid; grid-template-columns:repeat(5,1fr); align-items:center;
+  background:#14120cd9; backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); border:1px solid #ffffff1f; border-radius:30px; padding:6px; box-shadow:0 18px 40px -18px #000; }
+.nv-marca{ display:none; }
+.nv-i, .nv-mais{ position:relative; min-height:52px; border:none; background:none; color:var(--text-dim); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; font:600 11px 'Inter',sans-serif; cursor:pointer; border-radius:22px; }
+.nv-i.on{ color:var(--text); background:#ffffff12; } .nv-i.on svg{ color:var(--amber); }
+.nv-mais{ width:52px; height:52px; justify-self:center; border-radius:50%; background:var(--amber); color:#231c02; } .nv-mais span{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+.nv-badge{ position:absolute; top:4px; left:calc(50% + 6px); min-width:18px; height:18px; padding:0 5px; border-radius:9px; background:var(--amber); color:#231c02; font:700 11px/18px 'Inter',sans-serif; }
+body.tw-nav-on{ padding-bottom:110px; }
+@media (min-width:700px){ .tw-nav{ left:50%; right:auto; transform:translateX(-50%); width:520px; } }
+@media (min-width:1000px){
+  body.tw-nav-on{ padding-left:232px; padding-bottom:40px; }
+  .tw-nav{ left:16px; top:16px; bottom:16px; transform:none; width:200px; grid-template-columns:1fr; align-content:start; gap:4px; padding:14px 10px; border-radius:26px; }
+  .nv-marca{ display:block; font:700 18px 'Space Grotesk',sans-serif; padding:6px 12px 14px; color:var(--text); }
+  .nv-i{ flex-direction:row; justify-content:flex-start; gap:12px; padding:0 14px; font-size:14px; min-height:48px; }
+  body.tw-nav-on .topbar .brand{ visibility:hidden; }
+  .nv-mais{ order:-1; justify-self:stretch; width:auto; height:48px; border-radius:14px; flex-direction:row; gap:8px; margin-bottom:8px; }
+  .nv-mais span{ position:static; width:auto; height:auto; clip:auto; font-size:14px; }
+  .nv-badge{ position:static; margin-left:auto; }
+  .nv-marca{ order:-2; }
+}
