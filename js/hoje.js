@@ -1,0 +1,112 @@
+/* The Watchlist: tela Hoje (onda a, 23/12/2026)
+   Faixa com mural de capas e blocos de vidro, a pergunta "O que combina com hoje?" (cansaço e tempo),
+   a resposta no próprio cartão e o Continuar. Substitui o herói, a energia e os cartões antigos quando não há filtro. */
+const CHAVE_HOJE = 'tw-hoje';
+const ENERGIAS = [["baixa","Cansado"],["media","Normal"],["alta","Com foco"]];
+const TEMPOS = [["30","Até 30 min"],["60","Até 1 hora"],["mais","Mais de 1 hora"]];
+let hojeIdx = 0;
+const hojeEstado = ()=>{ const e = lerLS2(CHAVE_HOJE, {}); return e.dia === new Date().toDateString() ? e : {}; };
+const salvarHoje = e=> gravarLS2(CHAVE_HOJE, { ...e, dia: new Date().toDateString() });
+const minutos = s=>{ const m = String(s.duracao || "").match(/(\d+)\s*min/); return m ? parseInt(m[1], 10) : null; };
+const ICO = {
+  play:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z" fill="currentColor"/></svg>',
+  marca:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>',
+  cor:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>'
+};
+function combina(s, e){
+  const k = cargaKey(s.carga), m = minutos(s);
+  if(e.energia === "baixa" && k !== "baixa") return false;
+  if(e.energia === "media" && k === "alta") return false;
+  if(e.tempo === "30" && m && m > 30) return false;
+  if(e.tempo === "60" && m && m > 60) return false;
+  return true;
+}
+function candidatos(e){
+  const fila = shows.filter(s=> s.status === "Quero assistir" && combina(s, e));
+  const peso = s=> (s.queroMuito ? 0 : 1) * 10 + (e.energia === "alta" && cargaKey(s.carga) === "alta" ? 0 : 1);
+  const dia = new Date().getDate();
+  return fila.sort((a, b)=> peso(a) - peso(b) || ((a.titulo.length * 7 + dia) % 11) - ((b.titulo.length * 7 + dia) % 11));
+}
+const capaDe = s=> s.imagem ? `background-image:url('${esc(s.imagem)}')` : `background:${posterGradient(s.titulo)}`;
+function faixaHTML(){
+  const n = st=> shows.filter(s=> s.status === st).length;
+  const muito = shows.filter(s=> s.queroMuito && s.status === "Quero assistir").length;
+  const capas = shows.filter(s=> s.imagem).slice(0, 18);
+  const bloco = (ico, num, rot, quick)=> `<button type="button" class="hj-bl" data-hj-quick="${quick}"><span class="hj-n">${ico}${num}</span><span class="hj-r">${rot}</span></button>`;
+  return `<div class="hj-faixa">
+    <div class="hj-mural" aria-hidden="true">${capas.map(s=> `<i style="${capaDe(s)}"></i>`).join("")}</div>
+    <div class="hj-blocos">${bloco(ICO.play, n("Assistindo"), "assistindo", "Assistindo")}${bloco(ICO.marca, n("Quero assistir"), "quero ver", "Quero assistir")}${bloco(ICO.cor, muito, "quero muito", "muito")}</div>
+  </div>`;
+}
+function perguntaHTML(e){
+  const op = (lista, chave)=> lista.map(([v, t])=> `<button type="button" role="radio" aria-checked="${e[chave] === v}" class="${e[chave] === v ? "on" : ""}" data-hj-${chave}="${v}">${t}</button>`).join("");
+  return `<div class="hj-card"><h2 class="hj-q" id="hjQ">O que combina com hoje?</h2>
+    <div class="hj-lab" id="hjE">Como você está</div><div class="hj-ops" role="radiogroup" aria-labelledby="hjE">${op(ENERGIAS, "energia")}</div>
+    <div class="hj-lab" id="hjT">Quanto tempo você tem</div><div class="hj-ops" role="radiogroup" aria-labelledby="hjT">${op(TEMPOS, "tempo")}</div>
+    <div class="hj-dica">Conta um episódio ou o filme inteiro.</div>
+    <button type="button" class="btn btn-primary hj-ver" data-hj-ver ${e.energia && e.tempo ? "" : "disabled"}>Ver sugestões</button></div>`;
+}
+function respostaHTML(e){
+  const lista = candidatos(e);
+  const rot = `${ENERGIAS.find(x=> x[0] === e.energia)[1]} · ${TEMPOS.find(x=> x[0] === e.tempo)[1]}`;
+  const mudar = `<button type="button" class="dc-link" data-hj-mudar>Mudar</button>`;
+  if(!lista.length) return `<div class="hj-card"><div class="hj-top"><span class="hj-ey">Para hoje · ${rot}</span>${mudar}</div>
+    <p class="hj-vazio">Nada em Quero ver combina com isso. Tente outro tempo ou energia, ou reveja um favorito.</p>${favoritoHTML(e)}</div>`;
+  const p = lista[hojeIdx % lista.length], outras = lista.filter(s=> s !== p).slice(0, 3);
+  const meta = [p.tipo || "Série", minutos(p) ? `${minutos(p)} min` : "", cargaEmoji(p.carga).replace(/<svg[\s\S]*?<\/svg>\s*/, "")].filter(Boolean).join(" · ");
+  return `<div class="hj-card"><div class="hj-top"><span class="hj-ey">Para hoje · ${rot}</span>${mudar}</div>
+    <div class="hj-pick" data-dc-abrir="${p.id}" tabindex="0" role="button" aria-label="${esc(p.titulo)}: ver ficha">
+      <div class="hj-po" style="${capaDe(p)}"></div>
+      <div><div class="hj-tt">${esc(p.titulo)}</div><div class="hj-mt">${esc(meta)}</div>${p.queroMuito ? `<div class="hj-mt hj-muito">Você quer muito</div>` : ""}</div></div>
+    ${outras.length ? `<div class="hj-lab">Outras ${outras.length}</div><div class="hj-outras">${outras.map(s=> `<button type="button" class="hj-o" data-dc-abrir="${s.id}" aria-label="${esc(s.titulo)}"><i style="${capaDe(s)}"></i><span>${esc(s.titulo)}</span></button>`).join("")}</div>` : ""}
+    ${lista.length > 1 ? `<button type="button" class="dc-link o" data-hj-outra>↻ Outra para hoje</button>` : ""}
+    ${favoritoHTML(e)}</div>`;
+}
+function favoritoHTML(e){
+  const fav = shows.filter(s=> s.status === "Concluída" && (s.minhaNota || 0) >= 4 && combina(s, e));
+  if(!fav.length) return "";
+  const f = fav[new Date().getDate() % fav.length];
+  return `<button type="button" class="hj-fav" data-dc-abrir="${f.id}"><i style="${capaDe(f)}"></i><span><small>Rever um favorito</small><b>${esc(f.titulo)}</b></span></button>`;
+}
+function continuarHTML(){
+  const cont = typeof titulosContinuar === "function" ? titulosContinuar() : [];
+  if(!cont.length) return "";
+  return `<div class="hj-sec"><h2 class="hj-h">Continuar ${cont.length > 3 ? `<button type="button" class="dc-link" data-hj-quick="Assistindo">Ver todos (${cont.length})</button>` : ""}</h2><div class="hj-cont">${cont.slice(0, 8).map(s=>
+    `<button type="button" class="hj-c" data-dc-abrir="${s.id}" aria-label="Continuar ${esc(s.titulo)}"><i style="${capaDe(s)}"></i><b>${esc(s.titulo)}</b><small>${s.tipo === "Filme" ? "Filme" : s.episodio ? `T${s.temporada || 1} · E${s.episodio}` : "Onde parou?"}</small></button>`).join("")}</div></div>`;
+}
+function renderHoje(){
+  let box = document.getElementById('hoje');
+  if(!box){
+    box = document.createElement('section'); box.id = 'hoje'; box.className = 'hoje app-only tab-cat'; box.setAttribute('aria-labelledby', 'hjQ');
+    document.getElementById('dirCards').before(box);
+  }
+  const outros = filters.status !== "all" || filters.tipo !== "all" || filters.genero !== "all" || filters.onde !== "all" || filters.carga !== "all" || filters.search || viewingListId;
+  const ativo = !outros && shows.length >= MIN_HOME_ENERGIA && (!document.body.dataset.tab || document.body.dataset.tab === "catalogo");
+  document.body.classList.toggle('hoje-on', ativo);
+  if(!ativo){ box.innerHTML = ""; return; }
+  const e = hojeEstado();
+  box.innerHTML = faixaHTML() + `<div class="hj-grade">${e.pronto ? respostaHTML(e) : perguntaHTML(e)}${continuarHTML()}</div>`;
+}
+const _aoRenderHoje = aoRenderCatalogo;
+aoRenderCatalogo = function(list){ _aoRenderHoje(list); renderHoje(); };
+document.addEventListener('click', e=>{
+  const box = document.getElementById('hoje'); if(!box || !box.contains(e.target)) return;
+  const st = hojeEstado(), t = e.target;
+  const en = t.closest('[data-hj-energia]'), tp = t.closest('[data-hj-tempo]');
+  if(en || tp){ if(en) st.energia = en.dataset.hjEnergia; if(tp) st.tempo = tp.dataset.hjTempo; salvarHoje(st); renderHoje(); box.querySelector(en ? `[data-hj-energia="${st.energia}"]` : `[data-hj-tempo="${st.tempo}"]`)?.focus(); return; }
+  if(t.closest('[data-hj-ver]')){ st.pronto = true; hojeIdx = 0; salvarHoje(st); renderHoje(); return; }
+  if(t.closest('[data-hj-mudar]')){ st.pronto = false; salvarHoje(st); renderHoje(); return; }
+  if(t.closest('[data-hj-outra]')){ hojeIdx++; renderHoje(); return; }
+  const ab = t.closest('[data-dc-abrir]');
+  if(ab){ const s = shows.find(x=> x.id === ab.dataset.dcAbrir); if(s) abrirFicha(s, ab); return; }
+  const q = t.closest('[data-hj-quick]');
+  if(q){
+    if(q.dataset.hjQuick === "muito"){ setStatusFilter("Quero assistir"); filters.search = ""; }
+    else setStatusFilter(q.dataset.hjQuick);
+    document.getElementById('resultsBar')?.scrollIntoView({ behavior:"smooth", block:"start" });
+  }
+});
+document.addEventListener('keydown', e=>{
+  const ab = e.target.closest?.('#hoje [data-dc-abrir][role=button]');
+  if(ab && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); const s = shows.find(x=> x.id === ab.dataset.dcAbrir); if(s) abrirFicha(s, ab); }
+});

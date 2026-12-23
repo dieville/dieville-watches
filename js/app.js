@@ -51,7 +51,7 @@ function fromRow(r){
     temporada: r.temporada, episodio: r.episodio,
     imagem: r.imagem_url || null, imagemPath: r.imagem_path || null,
     indicadoPor: r.indicado_por || "", createdAt: r.created_at || "", atualizadoEm: r.atualizado_em || "",
-    tmdbId: r.tmdb_id ?? null, tmdbMedia: r.tmdb_media || null, ano: r.ano ?? null, minhaNota: r.minha_nota ?? null, nota: (r.nota === null || r.nota === undefined) ? null : Number(r.nota)
+    tmdbId: r.tmdb_id ?? null, tmdbMedia: r.tmdb_media || null, ano: r.ano ?? null, minhaNota: r.minha_nota ?? null, queroMuito: !!r.quero_muito, nota: (r.nota === null || r.nota === undefined) ? null : Number(r.nota)
   };
 }
 function toRow(s){
