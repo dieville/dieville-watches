@@ -35,7 +35,7 @@ function faixaHTML(){
   const bloco = (ico, num, rot, quick)=> `<button type="button" class="hj-bl" data-hj-quick="${quick}"><span class="hj-n">${ico}${num}</span><span class="hj-r">${rot}</span></button>`;
   return `<div class="hj-faixa">
     <div class="hj-mural" aria-hidden="true">${capas.map(s=> `<i style="${capaDe(s)}"></i>`).join("")}</div>
-    <div class="hj-sobre">${avisoAmigos()}</div>
+    <div class="hj-sobre">${avisoAmigos()}<button type="button" class="hj-fb" data-hj-fb aria-label="Enviar feedback" title="Enviar feedback"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9 11h6M9 14h4"/></svg></button></div>
     <div class="hj-blocos">${bloco(ICO.play, n("Assistindo"), "assistindo", "Assistindo")}${bloco(ICO.marca, n("Quero assistir"), "quero ver", "Quero assistir")}${bloco(ICO.cor, muito, "quero muito", "muito")}</div>
   </div>`;
 }
@@ -45,7 +45,8 @@ function avisoAmigos(){
   const n = amg + meus; if(!n) return "";
   const pal = k=> k === 1 ? "novidade" : "novidades";
   const [num, txt] = meus && amg ? [meus, `${pal(meus)} nos seus títulos e ${amg} de amigos`] : meus ? [meus, `${pal(meus)} nos seus títulos`] : [amg, `${pal(amg)} de amigos`];
-  return `<button type="button" class="hj-ind" data-hj-nov="${meus ? "novidades" : "amigos"}"><span class="hj-dt">${num}</span>${txt} ›</button>`;
+  const curto = meus && amg ? `${pal(meus)} · ${amg} de amigos` : meus ? pal(meus) : `${pal(amg)} de amigos`;
+  return `<button type="button" class="hj-ind" data-hj-nov="${meus ? "novidades" : "amigos"}" aria-label="${num} ${txt}"><span class="hj-dt">${num}</span><span class="hj-lg">${txt}</span><span class="hj-ct">${curto}</span> ›</button>`;
 }
 function perguntaHTML(e){
   const op = (lista, chave)=> lista.map(([v, t])=> `<button type="button" role="radio" aria-checked="${e[chave] === v}" class="${e[chave] === v ? "on" : ""}" data-hj-${chave}="${v}">${t}</button>`).join("");
@@ -80,9 +81,9 @@ function respostaCompacta(e){
   const escolha = [...lista.slice(ini), ...lista.slice(0, ini)].slice(0, f ? 5 : 6);
   const capa = (s, rot2)=> `<button type="button" class="hj-c" data-dc-abrir="${s.id}" aria-label="${esc(s.titulo)}"><i style="${capaDe(s)}">${s.queroMuito ? `<span class="tl-selo">Quero muito</span>` : ""}</i><b>${esc(s.titulo)}</b><small>${rot2}</small></button>`;
   const meta = s=> [s.tipo || "Série", minutos(s) ? `${minutos(s)} min` : ""].filter(Boolean).join(" · ");
-  return `<div class="hj-bar"><span class="hj-ey">Para hoje</span><span class="hj-bar-t">${rot}</span><button type="button" class="dc-link" data-hj-mudar>Mudar</button></div>
-    ${escolha.length ? `<div class="hj-fila">${escolha.map(s=> capa(s, meta(s))).join("")}${f ? capa(f, "Rever um favorito") : ""}</div>${lista.length > escolha.length ? `<button type="button" class="dc-link o" data-hj-outra>↻ Outras para hoje</button>` : ""}`
-      : `<p class="hj-vazio">Nada em Quero ver combina com isso. Toque em Mudar e tente outro tempo ou energia.</p>`}`;
+  return `<section class="hj-cx" aria-label="Para hoje: ${rot}"><div class="hj-bar"><span class="hj-ey">Para hoje</span><span class="hj-bar-t">${rot}</span><button type="button" class="dc-link" data-hj-mudar>Mudar</button></div>
+    ${escolha.length ? `<div class="hj-fila">${escolha.map(s=> capa(s, meta(s))).join("")}${f ? capa(f, "Rever um favorito") : ""}</div>${lista.length > escolha.length ? `<button type="button" class="dc-link o" data-hj-outra>Outras para hoje</button>` : ""}`
+      : `<p class="hj-vazio">Nada em Quero ver combina com isso. Toque em Mudar e tente outro tempo ou energia.</p>`}</section>`;
 }
 function favoritoHTML(e){
   const fav = shows.filter(s=> s.status === "Concluída" && (s.minhaNota || 0) >= 4 && combina(s, e));
@@ -119,6 +120,7 @@ document.addEventListener('click', e=>{
   if(t.closest('[data-hj-ver]')){ st.pronto = true; hojeIdx = 0; salvarHoje(st); renderHoje(); return; }
   if(t.closest('[data-hj-mudar]')){ st.pronto = false; salvarHoje(st); renderHoje(); return; }
   if(t.closest('[data-hj-outra]')){ hojeIdx += 5; renderHoje(); return; }
+  if(t.closest('[data-hj-fb]')){ if(typeof abrirFeedback === "function") abrirFeedback(); return; }
   const hn = t.closest('[data-hj-nov]'); if(hn){ setTab(hn.dataset.hjNov); return; }
   const ab = t.closest('[data-dc-abrir]');
   if(ab){ const s = shows.find(x=> x.id === ab.dataset.dcAbrir); if(s) abrirFicha(s, ab); return; }

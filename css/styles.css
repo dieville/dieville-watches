@@ -1422,3 +1422,19 @@ body.tw-nav-on #novFaixa{ display:none !important; }
 .ep-prog-l{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
 .dlg input[type=number]{ width:100%; min-height:44px; background:#211f17; border:1px solid #7e786060; border-radius:12px; padding:0 12px; color:var(--text); font:16px 'Inter',sans-serif; box-sizing:border-box; }
 .modal.dlg{ overflow-x:hidden; }
+/* Topo, feedback e Para hoje em caixa (23/12, aprovado A) */
+.brand-short img{ border-radius:8px; display:block; }
+@media (max-width:999px){ .brand-short{ display:flex !important; width:auto !important; height:auto !important; background:none !important; gap:8px; align-items:center; color:var(--text) !important; font:700 17px 'Space Grotesk',sans-serif !important; letter-spacing:0 !important; } }
+.hj-sobre{ display:flex; align-items:center; gap:8px; }
+.hj-ind{ height:44px; min-height:44px; white-space:nowrap; background:#ffffff1f; border:1px solid #ffffff2b; backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); padding:0 14px 0 10px; overflow:hidden; max-width:calc(100% - 52px); }
+.hj-ind .hj-lg{ display:none; } .hj-ind .hj-ct{ overflow:hidden; text-overflow:ellipsis; }
+@media (min-width:700px){ .hj-ind .hj-lg{ display:inline; } .hj-ind .hj-ct{ display:none; } }
+.hj-fb{ margin-left:auto; width:44px; height:44px; flex:none; border-radius:50%; border:1px solid #ffffff2b; background:#ffffff14; backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); color:var(--text); display:grid; place-items:center; cursor:pointer; padding:0; }
+.hj-fb svg{ width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; } .hj-fb:hover{ background:#ffffff24; }
+@media (min-width:1000px){ .hj-ind{ height:44px; padding:0 18px 0 12px; } }
+.hj-cx{ margin-top:16px; background:linear-gradient(#2e270b,#1c190d); border:1px solid #facc1544; border-radius:24px; padding:12px 14px 14px; }
+.hj-cx .hj-bar{ margin:0 0 12px; background:none; border:none; border-bottom:1px solid #facc1526; border-radius:0; padding:0 0 10px 2px; min-height:44px; }
+.hj-cx .hj-fila{ margin-top:0; }
+.hj-cx .hj-ey{ white-space:nowrap; flex:none; } .hj-cx .hj-bar-t{ flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .hj-cx .dc-link[data-hj-mudar]{ flex:none; }
+@media (max-width:699px){ .hj-cx .hj-bar{ gap:10px; } .hj-cx .hj-bar-t{ font-size:15px; } }
+.hj-cx .dc-link.o{ color:var(--amber); }
