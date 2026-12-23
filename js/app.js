@@ -1670,10 +1670,15 @@ async function startApp(){
     document.querySelector('#firstRunState .display').textContent = "Bem-vindo ao The Watchlist 👋";
     document.querySelector('#firstRunState .display + div').textContent = "Use o “+ Adicionar” para buscar seu primeiro título. É só digitar o nome.";
   }
-  document.body.classList.add('loading');
+  // Abre na hora com o que ficou guardado da última visita; a rede atualiza em seguida (23/12)
+  const chaveCache = 'tw-cache-' + currentUser.id;
+  let doCache = false;
+  try{ const c = JSON.parse(localStorage.getItem(chaveCache) || "null"); if(c?.shows?.length){ shows = c.shows; lists = c.lists || []; doCache = true; render(); } }catch(e){}
+  if(!doCache) document.body.classList.add('loading');
   await Promise.all([loadShows(), loadLists()]);
   document.body.classList.remove('loading');
   render();
+  try{ localStorage.setItem(chaveCache, JSON.stringify({ em: Date.now(), shows, lists })); }catch(e){}
   if(dono && perfisAtivos) loadPeople();
   if(perfisAtivos){
     sb.rpc('touch_seen').then(()=>{}, ()=>{});
@@ -1744,4 +1749,4 @@ async function init(){
   if(P_AMIGO && typeof loadAmigoLanding === "function"){ await loadAmigoLanding(P_AMIGO); return; }
   document.body.dataset.mode = "login";
 }
-if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+if(document.readyState !== "complete") document.addEventListener("DOMContentLoaded", init); else init(); // com defer, espera todos os scripts

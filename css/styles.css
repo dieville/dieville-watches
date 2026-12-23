@@ -1478,3 +1478,7 @@ body:has(.overlay.open){ overflow:hidden; }
 .modal.dlg{ padding-bottom:28px; } @media (max-width:640px){ .dlg.ficha{ padding-bottom:calc(32px + env(safe-area-inset-bottom)); } }
 .am-acoes{ display:flex; gap:8px; justify-content:flex-start; margin:4px 0 16px; } .am-acoes .btn{ display:inline-flex; align-items:center; gap:8px; min-height:44px; width:auto; flex:none; padding:0 16px; } .am-acoes .svc-ic{ width:18px; height:18px; }
 .pf-voltar{ display:inline-flex; align-items:center; gap:4px; min-height:44px; padding:0 12px 0 4px; margin:8px 0; background:none; border:none; color:var(--amber); font:600 15px "Inter",sans-serif; cursor:pointer; } .pf-voltar .svc-ic{ width:20px; height:20px; }
+/* Alvos de toque e botão desligado (23/12) */
+.hj-ver:disabled{ background:#211f17; color:#d6d4cc; border:1px dashed #7e7860; opacity:1; }
+.fx-notas .stars-in button{ width:34px; height:44px; }
+.dc-link[data-hj-mudar], .hj-cx .dc-link.o, .fx-mais, .fx2 .cls-link{ display:inline-flex; align-items:center; min-height:44px; padding:0 4px; }

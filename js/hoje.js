@@ -54,7 +54,7 @@ function perguntaHTML(e){
     <div class="hj-lab" id="hjE">Como você está</div><div class="hj-ops" role="radiogroup" aria-labelledby="hjE">${op(ENERGIAS, "energia")}</div>
     <div class="hj-lab" id="hjT">Quanto tempo você tem</div><div class="hj-ops" role="radiogroup" aria-labelledby="hjT">${op(TEMPOS, "tempo")}</div>
     <div class="hj-dica">Conta um episódio ou o filme inteiro.</div>
-    <button type="button" class="btn btn-primary hj-ver" data-hj-ver ${e.energia && e.tempo ? "" : "disabled"}>Ver sugestões</button></div>`;
+    <button type="button" class="btn btn-primary hj-ver" data-hj-ver ${e.energia && e.tempo ? "" : "disabled"}>${e.energia && e.tempo ? "Ver sugestões" : !e.energia && !e.tempo ? "Escolha como você está e o tempo" : !e.energia ? "Escolha como você está" : "Escolha quanto tempo você tem"}</button></div>`;
 }
 function respostaHTML(e){
   const lista = candidatos(e);
