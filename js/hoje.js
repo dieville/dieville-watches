@@ -41,7 +41,7 @@ function faixaHTML(){
 }
 function avisoAmigos(){
   const b = document.getElementById('novBadge'), n = b && b.style.display !== "none" ? Number(b.textContent) || 0 : 0;
-  return n ? `<button type="button" class="hj-ind" data-nav="amigos">${n === 1 ? "1 novidade de amigos" : `${n} novidades de amigos`} ›</button>` : "";
+  return n ? `<button type="button" class="hj-ind" data-nav="amigos">${n === 1 ? "1 novidade" : `${n} novidades`} ›</button>` : "";
 }
 function perguntaHTML(e){
   const op = (lista, chave)=> lista.map(([v, t])=> `<button type="button" role="radio" aria-checked="${e[chave] === v}" class="${e[chave] === v ? "on" : ""}" data-hj-${chave}="${v}">${t}</button>`).join("");
@@ -77,7 +77,7 @@ function continuarHTML(){
   const cont = typeof titulosContinuar === "function" ? titulosContinuar() : [];
   if(!cont.length) return "";
   return `<div class="hj-sec"><h2 class="hj-h">Continuar ${cont.length > 3 ? `<button type="button" class="dc-link" data-hj-quick="Assistindo">Ver todos (${cont.length})</button>` : ""}</h2><div class="hj-cont">${cont.slice(0, 8).map(s=>
-    `<button type="button" class="hj-c" data-dc-abrir="${s.id}" aria-label="Continuar ${esc(s.titulo)}"><i style="${capaDe(s)}"></i><b>${esc(s.titulo)}</b><small>${s.tipo === "Filme" ? "Filme" : s.episodio ? `T${s.temporada || 1} · E${s.episodio}` : "Onde parou?"}</small></button>`).join("")}</div></div>`;
+    `<button type="button" class="hj-c" data-dc-abrir="${s.id}" aria-label="Continuar ${esc(s.titulo)}"><i style="${capaDe(s)}">${typeof seloCapa === "function" ? seloCapa(s) : ""}</i><b>${esc(s.titulo)}</b><small>${s.tipo === "Filme" ? "Filme" : s.episodio ? `T${s.temporada || 1} · E${s.episodio}` : "Onde parou?"}</small></button>`).join("")}</div></div>`;
 }
 function renderHoje(){
   let box = document.getElementById('hoje');

@@ -1268,3 +1268,17 @@ body.filtros-open .filter-box #chipsStatus, body.filtros-open .filter-box .f-ati
 .results .sort-wrap{ flex-direction:row; flex-wrap:nowrap; width:auto !important; }
 @media (max-width:699px){ .results .cta-ctx{ order:3; width:100%; } .results{ row-gap:8px; } }
 .results .cta-ctx{ white-space:nowrap; width:auto !important; }
+
+/* ---------- Novidades: Para você e Avisar (23/12) ---------- */
+.tab-novidades > h2, .tab-novidades > .pc-sub, .tab-novidades #novChips, .tab-novidades #novRetorno, .tab-novidades #amigosFeed, .tab-amigos > h2{ display:none !important; }
+.nv-tit{ margin:0 0 10px; } .tab-novidades, .tab-amigos{ max-width:760px; }
+.pv-c{ display:flex; gap:12px; align-items:center; background:#1b1913; border:1px solid var(--line); border-radius:20px; padding:10px; margin-bottom:8px; cursor:pointer; }
+.pv-c i{ width:56px; aspect-ratio:2/3; border-radius:10px; background-size:cover; background-position:center; flex:none; }
+.pv-c b{ display:block; font-size:15px; } .pv-c small{ display:block; color:var(--text-dim); font-size:12px; }
+.pv-tag{ display:inline-flex; align-items:center; gap:4px; font:700 10px 'Inter',sans-serif; letter-spacing:.04em; border-radius:8px; padding:2px 7px; background:#2e270b; color:#fde047; margin-bottom:3px; } .pv-tag.v{ background:#1f3a2a; color:#a7e0bb; } .pv-tag svg.ic{ width:12px; height:12px; }
+.pv-av{ display:flex; align-items:center; gap:10px; width:100%; text-align:left; margin:12px 0 4px; background:#1b1913; border:1px solid #fde04755; border-radius:16px; padding:10px 12px; color:var(--text); font:inherit; cursor:pointer; min-height:56px; }
+.pv-av > svg{ color:var(--amber); } .pv-av b{ display:block; font-size:14px; } .pv-av small{ display:block; color:var(--text-dim); font-size:12px; }
+.pv-av .sw{ margin-left:auto; flex:none; width:38px; height:22px; border-radius:11px; background:#3a3729; position:relative; } .pv-av .sw::after{ content:""; position:absolute; left:3px; top:3px; width:16px; height:16px; border-radius:50%; background:#a3a7ae; transition:.15s; }
+.pv-av .sw.on{ background:var(--amber); } .pv-av .sw.on::after{ left:19px; background:#231c02; }
+.tl-selo{ position:absolute; top:6px; left:6px; background:var(--amber); color:#231c02; font:700 10px 'Inter',sans-serif; border-radius:8px; padding:2px 6px; z-index:1; }
+.hj-c i{ position:relative; }
