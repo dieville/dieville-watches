@@ -13,7 +13,7 @@ function carregarClarity(){
   if(!CLARITY_ID || clarityCarregado) return;
   clarityCarregado = true;
   // áreas com texto de pessoas ficam mascaradas mesmo que o modo do painel mude
-  ['#amigosFeed', '.tab-amigos', '.tab-novidades', '#fbList', '#repList', '#usrList', '#dlgOverlay'].forEach(sel=> document.querySelectorAll(sel).forEach(el=> el.setAttribute('data-clarity-mask', 'True')));
+  ['#amigosFeed', '.tab-amigos', '.tab-novidades', '.tab-descobrir', '.tab-people', '#fbList', '#repList', '#usrList', '#invList2', '#dlgOverlay', '#overlay'].forEach(sel=> document.querySelectorAll(sel).forEach(el=> el.setAttribute('data-clarity-mask', 'True')));
   (function(c, l, a, r, i, t, y){
     c[a] = c[a] || function(){ (c[a].q = c[a].q || []).push(arguments); };
     t = l.createElement(r); t.async = 1; t.src = "https://www.clarity.ms/tag/" + i;
@@ -30,7 +30,7 @@ const PRIV_LONGO = `<p><b>O que gravamos</b><br>Cliques, toques, rolagem e as te
 <p><b>O que fica escondido</b><br>Tudo que você escreve (comentários, buscas, notas) e os nomes de outras pessoas aparecem tapados na gravação.</p>
 <p><b>Código anônimo</b><br>Para juntar as visitas da mesma pessoa, usamos um código curto gerado a partir da sua conta. Ele não tem seu nome nem seu e-mail.</p>
 <p><b>Quem vê</b><br>Só o Dieville, dono do app.</p>
-<p><b>Como mudar de ideia</b><br>No menu da conta, em Privacidade do teste, você liga ou desliga quando quiser. Ao recusar, o Clarity para de gravar e deixa de usar cookies.</p>
+<p><b>Como mudar de ideia</b><br>No Perfil, em Privacidade, você liga ou desliga quando quiser. Ao recusar, o Clarity para de gravar e deixa de usar cookies.</p>
 <p><b>Até quando</b><br>Só durante o teste com amigos.</p>`;
 function abrirPrivLongo(){
   const atual = privLer();

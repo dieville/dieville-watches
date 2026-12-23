@@ -1584,3 +1584,4 @@ body.hoje-vazio header.hero, body.hoje-vazio #dirCards, body.hoje-vazio #energia
 .cv-msg-hd{ display:flex; justify-content:space-between; align-items:baseline; margin:16px 0 6px; } .cv-msg-hd small{ color:var(--text-dim); font-size:12px; }
 .inv-acts{ display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; } .inv-acts .btn{ display:inline-flex; align-items:center; gap:6px; min-height:44px; width:auto; }
 .inv-acts .btn-primary{ flex:1; justify-content:center; }
+@media (max-width:999px){ body[data-mode="app"] .priv-aviso{ bottom:calc(92px + env(safe-area-inset-bottom)); } } @media (min-width:1000px){ .priv-aviso{ left:auto; right:24px; bottom:24px; } }

@@ -38,7 +38,40 @@ document.addEventListener('click', e=>{
   else if(q('#fxMaisEp')) medir("episodio_mais1");
   else if(q('[data-cm-retry], [data-rep-retry]')) medir("tentar_de_novo");
   else if(q('[data-cm-vincular]')) medir("vincular_aberto");
+  // telas novas (23/12): Hoje, ficha, episódios, Novidades, listas e navegação
+  else if(q('[data-hj-energia]')) medir("hoje_energia");
+  else if(q('[data-hj-tempo]')) medir("hoje_tempo");
+  else if(q('[data-hj-ver]')) medir("hoje_ver_sugestoes");
+  else if(q('[data-hj-outra]')) medir("hoje_outras");
+  else if(q('[data-hj-mudar]')) medir("hoje_mudar");
+  else if(q('.hj-cx [data-dc-abrir]')) medir("hoje_sugestao_aberta");
+  else if(q('.hj-cont [data-dc-abrir]')) medir("continuar_aberto");
+  else if(q('[data-hj-nov]')) medir("hoje_aviso_novidades");
+  else if(q('[data-hj-fb]')) medir("hoje_feedback");
+  else if(q('[data-hj-buscar-add]')) medir("primeiro_acesso_buscar");
+  else if(q('[data-hj-quick]')) medir("hoje_bloco_tocado");
+  else if(q('#btnLupaTop')) medir("lupa_topo");
+  else if(q('.tw-nav [data-nav]')) medir("menu_" + q('.tw-nav [data-nav]').dataset.nav);
+  else if(q('[data-ep-ck]')) medir("episodio_marcado");
+  else if(q('[data-ep-todos]')) medir("temporada_marcada");
+  else if(q('[data-ep]')) medir("episodio_aberto");
+  else if(q('[data-ep-temp]')) medir("temporada_trocada");
+  else if(q('#fxIrEps')) medir("ficha_ir_episodios");
+  else if(q('[data-aviso]')) medir("aviso_alterado");
+  else if(q('[data-cls-sugerir]')) medir("classificacao_sugerir");
+  else if(q('#fxCorrigir')) medir("corrigir_dados");
+  else if(q('#fxLerMais')) medir("ler_mais");
+  else if(q('[data-nv-curtir]')) medir("amigos_curtida");
+  else if(q('[data-nv-com]')) medir("amigos_comentar");
+  else if(q('[data-nv-vou]')) medir("amigos_vou_ver");
+  else if(q('[data-dga]')) medir("descobrir_atalho");
+  else if(q('[data-dgt]')) medir("descobrir_tipo");
+  else if(q('#dgFiltros')) medir("descobrir_filtros");
+  else if(q('[data-sl-ver], [data-ls-ver]')) medir("lista_aberta");
+  else if(q('[data-ls-nova], #btnNovaLista, .sl-nova, .sl-vz')) medir("lista_nova");
+  else if(q('[data-ls-share]')) medir("lista_compartilhar");
 }, true);
+document.addEventListener('change', e=>{ if(!medirAtivo()) return; if(e.target.id === 'fxStSel') medir("status_topo"); if(e.target.id === 'fxLista2') medir("lista_adicionado_ficha"); }, true);
 
 /* ---------- funções do app ---------- */
 const _abrirFichaM = abrirFicha;
