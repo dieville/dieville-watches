@@ -1145,7 +1145,7 @@ body.hoje-on header.hero, body.hoje-on #dirCards, body.hoje-on #energiaBox, body
 
 /* ---------- Navegação com quatro destinos (onda a, passo 4, 23/12) ---------- */
 body.tw-nav-on .topbar .tabs, body.tw-nav-on .topbar .add-btn, body.tw-nav-on .topbar .fb-top{ display:none !important; }
-.tw-nav{ position:fixed; z-index:60; left:12px; right:12px; bottom:calc(10px + env(safe-area-inset-bottom)); display:grid; grid-template-columns:repeat(5,1fr); align-items:center;
+.tw-nav{ position:fixed; z-index:45; left:12px; right:12px; bottom:calc(10px + env(safe-area-inset-bottom)); display:grid; grid-template-columns:repeat(5,1fr); align-items:center;
   background:#14120cd9; backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); border:1px solid #ffffff1f; border-radius:30px; padding:6px; box-shadow:0 18px 40px -18px #000; }
 .nv-marca{ display:none; }
 .nv-i, .nv-mais{ position:relative; min-height:52px; border:none; background:none; color:var(--text-dim); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; font:600 11px 'Inter',sans-serif; cursor:pointer; border-radius:22px; }
@@ -1165,3 +1165,22 @@ body.tw-nav-on{ padding-bottom:110px; }
   .nv-badge{ position:static; margin-left:auto; }
   .nv-marca{ order:-2; }
 }
+
+/* ---------- Episódios na ficha (onda b, 23/12) ---------- */
+.ep-box{ margin-top:16px; border-top:1px solid var(--line); padding-top:14px; }
+.ep-top{ display:flex; justify-content:space-between; align-items:center; gap:10px; } .ep-h{ margin:0; font-size:17px; } .ep-t1{ color:var(--text-dim); font-size:13px; }
+.ep-lista{ list-style:none; margin:10px 0 0; padding:0; display:grid; gap:6px; }
+.ep-it{ width:100%; display:flex; align-items:center; gap:12px; min-height:56px; padding:8px 12px; border-radius:16px; border:1px solid var(--line); background:#1b1913; color:var(--text); text-align:left; font:inherit; cursor:pointer; }
+.ep-n{ width:30px; height:30px; border-radius:50%; background:#211f17; display:flex; align-items:center; justify-content:center; font:700 13px 'Space Grotesk',sans-serif; flex:none; }
+.ep-it.visto .ep-n{ background:var(--amber); color:#231c02; } .ep-tx{ flex:1; min-width:0; } .ep-tx b{ display:block; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .ep-tx small{ color:var(--text-dim); font-size:12px; }
+.ep-voltar{ min-height:44px; } .ep-img{ width:100%; border-radius:16px; margin:6px 0 10px; display:block; }
+.ep-ey{ color:var(--amber); font-size:12px; font-weight:700; } .ep-vi{ width:100%; min-height:48px; margin:6px 0 4px; } .ep-ok{ color:var(--amber); font-weight:600; font-size:14px; margin:6px 0; }
+.ep-h4{ margin:18px 0 8px; font-size:15px; } .ep-trava{ background:#1c190d; border:1px solid #facc1533; border-radius:16px; padding:12px; font-size:14px; color:var(--text-dim); }
+.ep-car{ color:var(--text-dim); font-size:13px; padding:10px 0; }
+.ep-curt{ background:none; border:none; color:var(--text-dim); min-height:36px; padding:0 4px; font:600 13px 'Inter',sans-serif; cursor:pointer; } .ep-curt.on{ color:var(--amber); }
+.ep-gif{ display:block; max-width:220px; border-radius:12px; margin-top:6px; }
+.ep-comp{ margin-top:10px; } .ep-comp textarea{ width:100%; background:#211f17; border:1px solid #7e7860; border-radius:14px; color:var(--text); padding:10px; font:inherit; }
+.ep-acts{ display:flex; align-items:center; gap:8px; margin-top:6px; } .ep-acts .cm-chk{ margin-right:auto; }
+.ep-gifsel{ display:flex; align-items:center; gap:8px; margin-top:6px; } .ep-gifsel img{ height:72px; border-radius:10px; }
+.ep-gifbox{ margin-top:8px; } .ep-gifbox input{ width:100%; min-height:44px; background:#211f17; border:1px solid #7e7860; border-radius:14px; color:var(--text); padding:0 12px; font:inherit; }
+.ep-gifgrid{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:6px; max-height:260px; overflow:auto; } .ep-gifgrid button{ padding:0; border:none; background:none; cursor:pointer; } .ep-gifgrid img{ width:100%; border-radius:8px; display:block; }
