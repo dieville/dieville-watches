@@ -1329,3 +1329,21 @@ body.tw-nav-on #novFaixa{ display:none !important; }
 @media (min-width:700px) and (max-width:999px){ #hoje > .hj-sec .hj-cont{ grid-template-columns:repeat(6,minmax(0,1fr)); } #hoje > .hj-sec .hj-c:nth-child(n+7){ display:none; } }
 @media (min-width:1000px){ #hoje > .hj-sec .hj-c:nth-child(n+7){ display:none; } }
 .tab-cat.filter-box{ margin-top:28px !important; }
+
+/* ---------- Para você em agenda e Amigos em 3 por linha (23/12) ---------- */
+.ag-dia{ display:grid; grid-template-columns:120px minmax(0,1fr); gap:14px; padding:14px 0; border-bottom:1px solid var(--line); }
+.ag-d b{ display:block; font:700 16px 'Space Grotesk',sans-serif; } .ag-d small{ color:var(--text-dim); font-size:12px; }
+.ag-dia.quente .ag-d b{ color:var(--amber); }
+.ag-itens{ display:grid; gap:6px; }
+.ag-it{ display:flex; align-items:center; gap:12px; min-height:56px; padding:4px 8px; margin:0 -8px; border-radius:14px; cursor:pointer; }
+.ag-it:hover{ background:#ffffff0a; }
+.ag-it i{ width:36px; aspect-ratio:2/3; border-radius:8px; background-size:cover; background-position:center; flex:none; }
+.ag-it b{ display:block; font-size:15px; } .ag-it b span{ font-weight:500; color:var(--text-dim); } .ag-it small{ display:block; color:var(--text-dim); font-size:12px; }
+@media (max-width:699px){ .ag-dia{ grid-template-columns:1fr; gap:6px; } .ag-d{ display:flex; gap:8px; align-items:baseline; } }
+.tab-novidades, .tab-amigos{ max-width:1100px; }
+#amTopo .am-feed{ display:grid; grid-template-columns:minmax(0,1fr); gap:10px; }
+@media (min-width:700px){ #amTopo .am-feed{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (min-width:1100px){ #amTopo .am-feed{ grid-template-columns:repeat(3,minmax(0,1fr)); } }
+#amTopo .am-feed .am-fc{ margin:0; padding:10px 12px; } #amTopo .am-po{ width:48px; }
+#amTopo .am-feed .am-tx{ font-size:13px; }
+#amTopo .am-feed{ align-items:start; }

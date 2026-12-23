@@ -32,25 +32,41 @@ function cartaoPV(t){
   return `<div class="pv-c" data-pv="${s.id}" role="button" tabindex="0" aria-label="${esc(s.titulo)}: ${esc(t.etiqueta)}"><i style="${capa}"></i>
     <div><span class="pv-tag ${chegou ? "v" : ""}">${esc(t.etiqueta)}</span><b>${esc(s.titulo)}</b><small>${esc(t.texto)}</small><small>${esc(t.sub)}</small></div></div>`;
 }
+const DIA_MS = 864e5;
+const dataLocal = d=> new Date(d + "T12:00:00");
+function rotuloDia(d){
+  const hoje = new Date(); hoje.setHours(12, 0, 0, 0);
+  const n = Math.round((dataLocal(d) - hoje) / DIA_MS);
+  const curta = dataLocal(d).toLocaleDateString('pt-BR', { day:'numeric', month:'short' }).replace('.', '');
+  if(n < 0) return ["Saiu", "nos últimos dias"];
+  if(n === 0) return ["Hoje", dataLocal(d).toLocaleDateString('pt-BR', { weekday:'short', day:'numeric', month:'short' }).replace(/\./g, '')];
+  if(n === 1) return ["Amanhã", curta];
+  if(n <= 6){ const w = dataLocal(d).toLocaleDateString('pt-BR', { weekday:'long' }).replace('-feira', ''); return [w.charAt(0).toUpperCase() + w.slice(1), curta]; }
+  return [curta, `em ${plural(n, "dia", "dias")}`];
+}
 function renderParaVoce(){
   const sec = document.querySelector('.tab-novidades'); if(!sec) return;
   let box = document.getElementById('novPV');
   if(!box){ box = document.createElement('div'); box.id = 'novPV'; sec.appendChild(box); }
-  const itens = (typeof novTemporadas !== "undefined" ? novTemporadas : []).slice().sort((a, b)=> a.urg - b.urg);
-  const chegou = itens.filter(t=> t.urg <= 1), vem = itens.filter(t=> t.urg > 1);
-  const comNov = new Set(itens.map(t=> t.id));
-  const espera = shows.filter(s=> s.tmdbMedia === "tv" && avisoLigado(s) && !comNov.has(s.id));
-  let html = "";
-  if(chegou.length) html += `<h3 class="am-h">Chegou</h3>` + chegou.map(cartaoPV).join("");
-  if(vem.length) html += `<h3 class="am-h">Vem aí no que você acompanha</h3>` + vem.map(cartaoPV).join("");
-  if(espera.length) html += `<h3 class="am-h">Com aviso ligado</h3>` + espera.slice(0, 12).map(s=> `<div class="pv-c" data-pv="${s.id}" role="button" tabindex="0"><i style="${s.imagem ? `background-image:url('${esc(s.imagem)}')` : `background:${posterGradient(s.titulo)}`}"></i>
-      <div><span class="pv-tag">${SINO} AVISAR</span><b>${esc(s.titulo)}</b><small>Ainda sem data. Avisamos quando a próxima temporada for anunciada e quando sair.</small></div></div>`).join("");
-  const fora = (avisos || []).filter(a=> a.ativo && !shows.some(s=> s.tmdbId === a.tmdb_id && s.tmdbMedia === a.tmdb_media));
-  if(fora.length) html += `<h3 class="am-h">Lançamentos que você pediu para avisar</h3>` + fora.map(a=>{ const d = a.data_lancamento, dias = d ? Math.round((new Date(d + "T12:00:00") - new Date()) / 864e5) : null;
-    const quando = d ? (dias <= 0 ? "Já saiu" : `Estreia em ${plural(dias, "dia", "dias")} (${new Date(d + "T12:00:00").toLocaleDateString('pt-BR')})`) : "Ainda sem data";
-    return `<div class="pv-c" data-dc-ficha="${a.tmdb_media}:${a.tmdb_id}" role="button" tabindex="0"><i style="${a.imagem_url ? `background-image:url('${esc(a.imagem_url)}')` : `background:${posterGradient(a.titulo || "")}`}"></i><div><span class="pv-tag ${dias !== null && dias <= 0 ? "v" : ""}">${SINO} ${dias !== null && dias <= 0 ? "SAIU" : "AVISAR"}</span><b>${esc(a.titulo || "")}</b><small>${quando}</small></div></div>`; }).join("");
-  if(!html) html = `<div class="empty-sm">Nada novo nos seus títulos por enquanto. Quando sair episódio ou temporada nova do que você acompanha, aparece aqui.</div>`;
-  box.innerHTML = html;
+  const capa = (img, t)=> img ? `background-image:url('${esc(img)}')` : `background:${posterGradient(t || "")}`;
+  const ent = [];
+  (typeof novTemporadas !== "undefined" ? novTemporadas : []).forEach(t=>{
+    const s = shows.find(x=> x.id === t.id); if(!s) return;
+    const oque = t.tipoNov === "ep" ? `episódio novo · T${t.temporada} E${t.ep}` : `temporada ${t.temporada}${t.etiqueta === "VOLTOU" ? " · voltou" : ""}`;
+    ent.push({ data: t.data, titulo: s.titulo, oque, sub: t.sub, img: s.imagem, attr: `data-pv="${s.id}"` });
+  });
+  const comNov = new Set(ent.map(e=> e.titulo));
+  shows.filter(s=> s.tmdbMedia === "tv" && avisoLigado(s) && !comNov.has(s.titulo)).forEach(s=> ent.push({ data:null, titulo:s.titulo, oque:"próxima temporada", sub:"Aviso ligado", img:s.imagem, attr:`data-pv="${s.id}"` }));
+  (avisos || []).filter(a=> a.ativo && !shows.some(s=> s.tmdbId === a.tmdb_id && s.tmdbMedia === a.tmdb_media)).forEach(a=> ent.push({ data:a.data_lancamento, titulo:a.titulo || "", oque:"estreia", sub:"Você pediu para avisar", img:a.imagem_url, attr:`data-dc-ficha="${a.tmdb_media}:${a.tmdb_id}"` }));
+  const comData = ent.filter(e=> e.data).sort((a, b)=> a.data.localeCompare(b.data));
+  const semData = ent.filter(e=> !e.data).sort((a, b)=> a.titulo.localeCompare(b.titulo, 'pt-BR'));
+  const grupos = [];
+  comData.forEach(e=>{ const [r, sub] = rotuloDia(e.data); const k = r === "Saiu" ? "saiu" : e.data; let g = grupos.find(x=> x.k === k); if(!g){ g = { k, r, sub, itens:[] }; grupos.push(g); } g.itens.push(e); });
+  const saiu = grupos.findIndex(g=> g.k === "saiu"); if(saiu > 0) grupos.unshift(grupos.splice(saiu, 1)[0]);
+  if(semData.length) grupos.push({ k:"sem", r:"Sem data", sub:"anunciadas ou com aviso", itens: semData });
+  box.innerHTML = grupos.length ? `<div class="ag-lista">${grupos.map(g=> `<section class="ag-dia ${g.k === "saiu" || g.r === "Hoje" ? "quente" : ""}"><div class="ag-d"><b>${esc(g.r)}</b><small>${esc(g.sub)}</small></div><div class="ag-itens">${g.itens.map(e=>
+    `<div class="ag-it" ${e.attr} role="button" tabindex="0"><i style="${capa(e.img, e.titulo)}"></i><div><b>${esc(e.titulo)} <span>· ${esc(e.oque)}</span></b><small>${esc(e.sub)}</small></div></div>`).join("")}</div></section>`).join("")}</div>`
+    : `<div class="empty-sm">Nada novo nos seus títulos por enquanto. Quando sair episódio ou temporada nova do que você acompanha, aparece aqui.</div>`;
 }
 function pintarAbasNovidades(){
   [["novidades", ".tab-novidades"], ["amigos", ".tab-amigos"]].forEach(([k, sel])=>{

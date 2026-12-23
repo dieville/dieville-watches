@@ -32,13 +32,14 @@ function renderTopoAmigos(){
   if(vendo.length) html += `<h3 class="am-h">Vendo agora</h3><div class="am-car"><button type="button" class="am-seta e" data-am-seta="-1" aria-label="Anteriores">‹</button><button type="button" class="am-seta d" data-am-seta="1" aria-label="Próximos">›</button><div class="am-va">${vendo.slice(0, 10).map(a=> `<div role="button" tabindex="0" class="am-vi" data-nv-ficha="${a.id}" aria-label="${esc((a.nome || "").split(" ")[0])} está vendo ${esc(a.titulo)}"><i style="${capa(a.imagem_url, a.titulo)}"></i><span class="am-rosto">${fotoHTML(a, "am-ft")}</span><small>${esc((a.nome || "").split(" ")[0])}</small></div>`).join("")}</div></div>`;
   let diaAnt = "";
   grupos.slice(0, 25).forEach(g=>{
-    const rd = rotDia(g.dia); if(rd !== diaAnt){ html += `<h3 class="am-h">${rd}</h3>`; diaAnt = rd; }
+    const rd = rotDia(g.dia); if(rd !== diaAnt){ html += `${diaAnt ? "</div>" : ""}<h3 class="am-h">${rd}</h3><div class="am-feed">`; diaAnt = rd; }
     const a = g.a, n = g.itens.length;
     const acao = n === 1 ? fraseNovidade(a) : `${plural(n, "novidade", "novidades")}: ${g.itens.slice(0, 2).map(x=> fraseNovidade(x)).join(" · ")}`;
     html += `<div class="am-fc"><div class="am-fh"><span class="am-av">${fotoHTML(a, "am-ft")}</span><div><b>${esc((a.nome || "Alguém").split(" ")[0])}</b> <span class="am-tx">${acao}</span><small>${tempoAtras(a.created_at)}</small></div></div>
       <div class="am-fr">${g.itens.slice(0, 6).map(x=> `<div role="button" tabindex="0" class="am-po" data-nv-ficha="${x.id}" aria-label="Ver ${esc(x.titulo)}" style="${capa(x.imagem_url, x.titulo)}"></div>`).join("")}</div>
       ${botoesNovidade(a)}</div>`;
   });
+  if(diaAnt) html += "</div>";
   if(!html) html = `<div class="empty-sm">Quando seus amigos começarem ou terminarem algo, aparece aqui.</div>`;
   topo.innerHTML = html;
   const va = topo.querySelector('.am-va'), car = topo.querySelector('.am-car');

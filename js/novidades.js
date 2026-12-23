@@ -330,13 +330,13 @@ function montarTemporada(s, n){
   const sub = s.status === "Concluída" ? "Você terminou esta série" : s.status === "Aguardando Nova Temporada" ? "Você estava aguardando" : `Você está assistindo${s.episodio ? ` · parou no E${s.episodio}` : ""}`;
   if(n.tipo === "ep"){
     const quando = dias === 0 ? "sai hoje" : dias < 0 ? "saiu" : `sai em ${plural(dias, "dia", "dias")} (${dataBR(n.data)})`;
-    return { id:s.id, titulo:s.titulo, chave:`${s.id}:ep:${n.temporada}:${n.ep}`, etiqueta:"EPISÓDIO NOVO", texto:`T${n.temporada} E${n.ep} ${quando}`, sub, urg: dias <= 0 ? 1 : 3, selo:`📺 E${n.ep} ${dias === 0 ? "hoje" : dias < 0 ? "saiu" : `em ${dias}d`}`, temporada:n.temporada, podeMover:false };
+    return { id:s.id, titulo:s.titulo, chave:`${s.id}:ep:${n.temporada}:${n.ep}`, etiqueta:"EPISÓDIO NOVO", texto:`T${n.temporada} E${n.ep} ${quando}`, sub, urg: dias <= 0 ? 1 : 3, selo:`📺 E${n.ep} ${dias === 0 ? "hoje" : dias < 0 ? "saiu" : `em ${dias}d`}`, temporada:n.temporada, podeMover:false, data:n.data || null, ep:n.ep, tipoNov:"ep" };
   }
   const estreou = dias !== null && dias <= 0;
   const etiqueta = estreou ? (dias === 0 ? "ESTREIA HOJE" : "ESTREOU") : n.voltou ? "VOLTOU" : "NOVA TEMPORADA";
   const texto = dias === null ? `temporada ${n.temporada} anunciada, ainda sem data` : estreou ? `temporada ${n.temporada}${dias === 0 ? "" : ` estreou em ${dataBR(n.data)}`}` : `temporada ${n.temporada} estreia em ${plural(dias, "dia", "dias")} (${dataBR(n.data)})`;
   return { id:s.id, titulo:s.titulo, chave:`${s.id}:temp:${n.temporada}:${estreou ? "e" : n.data || "x"}`, etiqueta, texto: n.voltou && !estreou ? texto + " 😮" : texto, sub,
-    urg: estreou ? 0 : dias === null ? 6 : 2, selo:`📺 T${n.temporada} ${dias === null ? "anunciada" : dias === 0 ? "hoje" : dias < 0 ? "estreou" : `em ${dias} dias`}`, temporada:n.temporada, podeMover: estreou };
+    urg: estreou ? 0 : dias === null ? 6 : 2, selo:`📺 T${n.temporada} ${dias === null ? "anunciada" : dias === 0 ? "hoje" : dias < 0 ? "estreou" : `em ${dias} dias`}`, temporada:n.temporada, podeMover: estreou, data:n.data || null, tipoNov:"temp" };
 }
 function reconstruirTemporadas(){
   const cache = lerLS('dw-temp-cache', { dia:null, porId:{} });
