@@ -24,4 +24,4 @@ let currentUser = null;
    Preencha só quando o teste começar (e com o mascaramento em Strict no painel do Clarity). */
 const CLARITY_ID = "z6wxb12xkq";
 /* GIFs nos comentários: chave gratuita do KLIPY (klipy.com/developers). Vazia, o botão de GIF não aparece. */
-const KLIPY_KEY = "";
+const KLIPY_KEY = "JxcI8v20F9Sd8mudZEFi9tXK5lQQNjX4ghKc2fCQYW7s4TDpbDEidnxqCEzMerXI";
