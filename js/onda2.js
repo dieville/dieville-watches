@@ -1,4 +1,4 @@
-/* Dieville Watches: onda 2 da análise heurística (energia em primeiro lugar, filtros em folha,
+/* The Watchlist: onda 2 da análise heurística (energia em primeiro lugar, filtros em folha,
    continue de onde parou, primeiro acesso, listas com Compartilhar, lista pública mais limpa, revisão de carga) */
 
 const lerLS2 = (k, def)=>{ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; }catch(e){ return def; } };

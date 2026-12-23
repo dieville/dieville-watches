@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dieville Watches</title>
+<title>The Watchlist</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css?v=20261223f">
+<link rel="stylesheet" href="css/styles.css?v=20261223g">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#14151a">
+<meta name="theme-color" content="#0a0906">
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Watches">
@@ -26,7 +26,7 @@
 
 <section class="gate" id="authGate">
   <div class="gate-card">
-    <div class="eyebrow"><span class="dot"></span> Dieville Watches</div>
+    <div class="eyebrow"><span class="dot"></span> The Watchlist</div>
     <h2>Entrar</h2>
     <p>Sua lista de séries, filmes e animes, organizada pela sua energia do dia. Só para convidados.</p>
     <button class="btn btn-google" data-google style="width:100%"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.3 0-9.7-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg> Continuar com Google</button>
@@ -42,9 +42,9 @@
 
 <section class="gate" id="requestGate">
   <div class="gate-card">
-    <div class="eyebrow"><span class="dot"></span> Dieville Watches</div>
+    <div class="eyebrow"><span class="dot"></span> The Watchlist</div>
     <h2>Pedir acesso</h2>
-    <p id="reqIntro">O Dieville Watches é só para convidados. Envie seu pedido e o Dieville decide.</p>
+    <p id="reqIntro">O The Watchlist é só para convidados. Envie seu pedido e o Dieville decide.</p>
     <p class="mut-sm">Você entrou como <b class="who-email"></b>.</p>
     <div class="field"><label for="reqMsg">Como você conhece o Dieville? (opcional)</label><textarea id="reqMsg" maxlength="300" placeholder="Ex: sou amigo do Quim, ele me mandou a lista"></textarea></div>
     <button class="btn btn-primary" id="btnSendRequest" style="width:100%">Enviar pedido</button>
@@ -70,7 +70,7 @@
   <div class="gate-card" style="text-align:center">
     <div style="font-size:42px">🔒</div>
     <h2>Acesso indisponível</h2>
-    <p>Esta conta não tem acesso ao Dieville Watches no momento.</p>
+    <p>Esta conta não tem acesso ao The Watchlist no momento.</p>
     <p class="mut-sm">Conta: <b class="who-email"></b></p>
     <button class="linkbtn gate-out" data-signout>Sair desta conta</button>
   </div>
@@ -87,11 +87,11 @@
   </header>
   <div class="pub-cta" id="pubCta" style="display:none"></div>
   <div class="grid" id="pubGrid"></div>
-  <div class="pub-footer" id="pubFooter">Lista feita no Dieville Watches</div>
+  <div class="pub-footer" id="pubFooter">Lista feita no The Watchlist</div>
 </section>
 
 <div class="topbar app-only">
-  <span class="brand" id="brandHome" role="link" tabindex="0" aria-label="Dieville Watches, ir para o início"><span class="dot" style="width:6px;height:6px;border-radius:50%;background:var(--amber);box-shadow:0 0 10px var(--amber)"></span><span class="brand-full"> DIEVILLE WATCHES</span><span class="brand-short" aria-hidden="true">DW</span></span>
+  <span class="brand" id="brandHome" role="link" tabindex="0" aria-label="The Watchlist, ir para o início"><span class="dot" style="width:6px;height:6px;border-radius:50%;background:var(--amber);box-shadow:0 0 10px var(--amber)"></span><span class="brand-full"> THE WATCHLIST</span><span class="brand-short" aria-hidden="true">TW</span></span>
   <nav class="tabs">
     <button class="on" data-tab="catalogo">Início</button>
     <button data-tab="listas">Listas</button>
@@ -487,25 +487,25 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/config.js?v=20261223f"></script>
-<script src="js/data.js?v=20261223f"></script>
-<script src="js/app.js?v=20261223f"></script>
-<script src="js/ui.js?v=20261223f"></script>
-<script src="js/usuarios.js?v=20261223f"></script>
-<script src="js/feedback.js?v=20261223f"></script>
-<script src="js/comunidade.js?v=20261223f"></script>
-<script src="js/ficha.js?v=20261223f"></script>
-<script src="js/amizades.js?v=20261223f"></script>
-<script src="js/novidades.js?v=20261223f"></script>
-<script src="js/onda2.js?v=20261223f"></script>
-<script src="js/onda3.js?v=20261223f"></script>
-<script src="js/titulo-comunidade.js?v=20261223f"></script>
-<script src="js/classificacao.js?v=20261223f"></script>
-<script src="js/privacidade-teste.js?v=20261223f"></script>
-<script src="js/medicao.js?v=20261223f"></script>
-<script src="js/home.js?v=20261223f"></script>
-<script src="js/hoje.js?v=20261223f"></script>
-<script src="js/lista.js?v=20261223f"></script>
-<script src="js/nav.js?v=20261223f"></script>
+<script src="js/config.js?v=20261223g"></script>
+<script src="js/data.js?v=20261223g"></script>
+<script src="js/app.js?v=20261223g"></script>
+<script src="js/ui.js?v=20261223g"></script>
+<script src="js/usuarios.js?v=20261223g"></script>
+<script src="js/feedback.js?v=20261223g"></script>
+<script src="js/comunidade.js?v=20261223g"></script>
+<script src="js/ficha.js?v=20261223g"></script>
+<script src="js/amizades.js?v=20261223g"></script>
+<script src="js/novidades.js?v=20261223g"></script>
+<script src="js/onda2.js?v=20261223g"></script>
+<script src="js/onda3.js?v=20261223g"></script>
+<script src="js/titulo-comunidade.js?v=20261223g"></script>
+<script src="js/classificacao.js?v=20261223g"></script>
+<script src="js/privacidade-teste.js?v=20261223g"></script>
+<script src="js/medicao.js?v=20261223g"></script>
+<script src="js/home.js?v=20261223g"></script>
+<script src="js/hoje.js?v=20261223g"></script>
+<script src="js/lista.js?v=20261223g"></script>
+<script src="js/nav.js?v=20261223g"></script>
 </body>
 </html>

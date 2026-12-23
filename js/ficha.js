@@ -1,5 +1,5 @@
 let fichaAtual = null;
-/* Dieville Watches: ficha de leitura do título e atalhos de feedback */
+/* The Watchlist: ficha de leitura do título e atalhos de feedback */
 
 const STATUS_FICHA = ["Quero assistir", "Assistindo", "Em Pausa", "Aguardando Nova Temporada", "Concluída", "Abandonei"];
 
@@ -129,7 +129,7 @@ aoRenderListaPublica = async function(l, itens){
   pe.innerHTML = `<div class="pub-fb">${membro
     ? `<span>Tem uma ideia para o app ou viu algo errado?</span> <button type="button" class="linkbtn" id="btnPubFb">💬 Conte para o Dieville</button>`
     : `<span>Gostou do app? Quem tem conta pode reagir, comentar e mandar sugestões.</span> <button type="button" class="linkbtn" data-google>Entrar ou pedir acesso</button>`}</div>
-    <div style="margin-top:10px">Lista feita no Dieville Watches</div>`;
+    <div style="margin-top:10px">Lista feita no The Watchlist</div>`;
   const b = document.getElementById('btnPubFb');
   if(b) b.onclick = ()=> abrirFeedback();
   return _aoRenderListaOrig(l, itens);

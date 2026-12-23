@@ -1,4 +1,4 @@
-/* Dieville Watches: Fase 3, comunidade (amigos, atividade, reações e comentários nas listas) */
+/* The Watchlist: Fase 3, comunidade (amigos, atividade, reações e comentários nas listas) */
 
 const REACOES = [
   { v:"vou_ver", ic:"📌", txt:"Vou ver", um:"vai ver", varios:"vão ver" },
@@ -52,7 +52,7 @@ async function loadAmigos(){
   atualizarBadgeAmigos();
   const pedidos = amigos.filter(a=> a.status === "pendente" && a.recebido);
   document.getElementById('amigosPedidos').innerHTML = pedidos.length ? `<div class="pcard-box"><h3>${pedidos.length === 1 ? "Pedido de amizade" : "Pedidos de amizade"}</h3>${pedidos.map(a=>
-    `<div class="urow">${fotoHTML(a)}<div><span class="uname">${esc(a.nome)}</span><div class="umeta">Quer ser seu amigo no Dieville Watches</div></div>
+    `<div class="urow">${fotoHTML(a)}<div><span class="uname">${esc(a.nome)}</span><div class="umeta">Quer ser seu amigo no The Watchlist</div></div>
       <div class="acts"><button class="btn btn-ok" data-aceitar="${a.amizade_id}">Aceitar</button><button class="btn btn-ghost" data-agora-nao="${a.amizade_id}">Agora não</button></div></div>`).join("")}</div>` : "";
   const itens = feed || [];
   document.getElementById('amigosFeed').innerHTML = itens.length ? itens.map(a=>
@@ -235,7 +235,7 @@ function mostrarConviteReagir(box){
   if(box.querySelector('.rx-gate')) return;
   const g = document.createElement('div');
   g.className = "rx-gate";
-  g.innerHTML = `<b>Quer reagir e comentar?</b><br>Entre com sua conta do Dieville Watches. Se ainda não tem, peça acesso.<div style="margin-top:10px"><button class="btn btn-primary" data-google>Entrar ou pedir acesso</button></div>`;
+  g.innerHTML = `<b>Quer reagir e comentar?</b><br>Entre com sua conta do The Watchlist. Se ainda não tem, peça acesso.<div style="margin-top:10px"><button class="btn btn-primary" data-google>Entrar ou pedir acesso</button></div>`;
   box.appendChild(g);
 }
 

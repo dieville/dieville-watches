@@ -1,4 +1,4 @@
-/* Dieville Watches: Novidades (faixa no catálogo, feed dos amigos com curtidas e comentários, novas temporadas e ano) */
+/* The Watchlist: Novidades (faixa no catálogo, feed dos amigos com curtidas e comentários, novas temporadas e ano) */
 
 let novFeed = [];          // novidades dos amigos (feed_novidades)
 let novRetorno = [];       // curtidas e comentários no que é seu

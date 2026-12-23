@@ -1,4 +1,4 @@
-/* Dieville Watches: configuração e conexão com o Supabase */
+/* The Watchlist: configuração e conexão com o Supabase */
 /* =====================================================================
    CONFIGURAÇÃO: cole aqui os dois valores do seu projeto Supabase
    (painel do Supabase > Project Settings > API Keys / Data API)

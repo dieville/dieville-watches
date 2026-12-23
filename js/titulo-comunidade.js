@@ -1,4 +1,4 @@
-/* Dieville Watches: comunidade no título (01/11/2026)
+/* The Watchlist: comunidade no título (01/11/2026)
    Bloco "Comunidade" na ficha: quem tem o título, reações, comentários com proteção de spoiler (por status e por episódio),
    moderação mínima (editar, apagar, reportar, silenciar) e fila de reportes para o dono. Depende de sql/comunidade-titulo-01-11.sql. */
 

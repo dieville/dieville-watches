@@ -1,4 +1,4 @@
-/* Dieville Watches: feedback sobre a plataforma e "O que melhorou" */
+/* The Watchlist: feedback sobre a plataforma e "O que melhorou" */
 
 let feedbacks = [], filtroFb = "novo", fbVistosAgora = new Set();
 const TIPO_FB = { erro:"🐞 ERRO", ideia:"💡 IDEIA", outro:"💬 OUTRO" };

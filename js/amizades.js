@@ -1,4 +1,4 @@
-/* Dieville Watches: link de amizade, sugestões de amigos e retorno ao abrir links */
+/* The Watchlist: link de amizade, sugestões de amigos e retorno ao abrir links */
 
 const URL_AMIGO = c=> `${location.origin}${location.pathname}?amigo=${c}`;
 let meuLinkAmizade = null;
@@ -16,7 +16,7 @@ document.getElementById('btnCopiarLinkAmizade').onclick = async ()=>{
   const c = meuLinkAmizade || await carregarMeuLink();
   if(!c) return;
   const url = URL_AMIGO(c);
-  if(navigator.share){ try{ await navigator.share({ title:"Vamos ser amigos no Dieville Watches", url }); return; }catch(e){ if(e.name === 'AbortError') return; } }
+  if(navigator.share){ try{ await navigator.share({ title:"Vamos ser amigos no The Watchlist", url }); return; }catch(e){ if(e.name === 'AbortError') return; } }
   try{ await navigator.clipboard.writeText(url); showToast("Link de amizade copiado"); }catch(e){ prompt("Copie seu link de amizade:", url); }
 };
 document.getElementById('btnNovoLinkAmizade').onclick = ()=>{
@@ -139,7 +139,7 @@ async function loadAmigoLanding(codigo){
   const box = document.getElementById('pubCta');
   const gbtn = `<button class="btn btn-google" data-google>${document.querySelector('[data-google]').innerHTML}</button>`;
   if(r && r.estado !== "invalido"){
-    document.getElementById('pubTitle').textContent = `${r.nome || "Um amigo"} usa o Dieville Watches`;
+    document.getElementById('pubTitle').textContent = `${r.nome || "Um amigo"} usa o The Watchlist`;
     document.getElementById('pubSub').textContent = "Entre com o Google. Se você já tem acesso, a amizade aparece na hora; se ainda não tem, peça acesso e o Dieville decide.";
     box.className = "pub-cta inv"; box.innerHTML = `<div class="row-btns">${gbtn}</div>`;
   }else{

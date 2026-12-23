@@ -1,4 +1,4 @@
-/* Dieville Watches: onda 3 (Escolhe pra mim, Sua nota, Em comum com amigos, Onde assistir, App instalável) */
+/* The Watchlist: onda 3 (Escolhe pra mim, Sua nota, Em comum com amigos, Onde assistir, App instalável) */
 
 const NOTA_TXT = { 1:"Não curti", 2:"Ok", 3:"Bom", 4:"Muito bom", 5:"Amei" };
 
@@ -174,7 +174,7 @@ async function instalarApp(){
   document.getElementById('instalarBanner')?.remove();
   if(pedidoInstalar){ pedidoInstalar.prompt(); const r = await pedidoInstalar.userChoice; pedidoInstalar = null; if(r.outcome === "accepted") showToast("App instalado 🎉"); return; }
   abrirDialogo({
-    titulo: "Instalar o Dieville Watches",
+    titulo: "Instalar o The Watchlist",
     corpo: ehIOS ? `<ol class="inst-passos"><li>Toque em <b>Compartilhar</b> (o quadrado com a seta, embaixo no Safari).</li><li>Escolha <b>Adicionar à Tela de Início</b>.</li><li>Toque em <b>Adicionar</b>.</li></ol>`
       : `<ol class="inst-passos"><li>Abra o menu do navegador (⋮).</li><li>Escolha <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</li></ol>`,
     botoes: [{ texto:"Entendi", classe:"btn-primary" }]
@@ -197,7 +197,7 @@ aoIniciarApp = async function(){
       localStorage.setItem('dw-instalar-visto', '1');
       const d = document.createElement('div');
       d.id = "instalarBanner"; d.className = "inst-banner"; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Instalar o app');
-      d.innerHTML = `<img src="img/icon-192.png" alt=""><div><b>Instale o Dieville Watches</b><small>Abre direto no catálogo, em tela cheia.</small></div><button type="button" class="btn btn-primary" id="btnInstBanner">Instalar</button><button type="button" class="nf-x" id="btnInstFechar" aria-label="Agora não">✕</button>`;
+      d.innerHTML = `<img src="img/icon-192.png" alt=""><div><b>Instale o The Watchlist</b><small>Abre direto no catálogo, em tela cheia.</small></div><button type="button" class="btn btn-primary" id="btnInstBanner">Instalar</button><button type="button" class="nf-x" id="btnInstFechar" aria-label="Agora não">✕</button>`;
       document.body.appendChild(d);
       document.getElementById('btnInstBanner').onclick = instalarApp;
       document.getElementById('btnInstFechar').onclick = ()=> d.remove();

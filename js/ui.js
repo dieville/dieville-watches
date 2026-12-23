@@ -1,4 +1,4 @@
-/* Dieville Watches: utilitários de interface usados pelas abas Usuários, Feedback e Amigos */
+/* The Watchlist: utilitários de interface usados pelas abas Usuários, Feedback e Amigos */
 
 // Escapa texto vindo de outras pessoas antes de colocar no HTML
 function esc(v){

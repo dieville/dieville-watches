@@ -1,4 +1,4 @@
-/* Dieville Watches: medição do teste com o Clarity (01/11/2026)
+/* The Watchlist: medição do teste com o Clarity (01/11/2026)
    Eventos e tags SEM texto de pessoas, sem nome e sem e-mail. Só enviam depois do "Aceitar" (privacidade-teste.js).
    medir(nome) é seguro de chamar de qualquer lugar: sem Clarity ou sem aceite, não faz nada. */
 const medirAtivo = ()=> !!(CLARITY_ID && clarityCarregado && privLer() === "sim" && typeof window.clarity === "function");

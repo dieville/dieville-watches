@@ -1,4 +1,4 @@
-/* Dieville Watches: catálogo inicial (usado só no botão Carregar catálogo inicial) */
+/* The Watchlist: catálogo inicial (usado só no botão Carregar catálogo inicial) */
 const SEED = [
 {titulo:"O Pacífico",genero:"Guerra / Histórico",vibe:"Épico, Tenso",carga:"Alta (Foco total)",duracao:"~50 min",resumo:"A dura realidade de três fuzileiros navais americanos durante as batalhas no Teatro do Pacífico na 2ª Guerra Mundial.",status:"Quero assistir",streaming:["Stremio"],nota:8.3},
 {titulo:"The Americans",genero:"Espionagem / Drama",vibe:"Imersivo, Tenso",carga:"Alta (Foco total)",duracao:"~45 min",resumo:"Dois espiões soviéticos da KGB fingem ser um casal comum americano vivendo nos subúrbios durante a Guerra Fria.",status:"Quero assistir",streaming:["Stremio"],nota:8.4},

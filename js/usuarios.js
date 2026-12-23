@@ -1,4 +1,4 @@
-/* Dieville Watches: aba Usuários (só o dono). Usuários, Convites e Feedback. */
+/* The Watchlist: aba Usuários (só o dono). Usuários, Convites e Feedback. */
 
 let usuarios = [], convites = [], filtroUsr = "todos", menuAberto = null;
 let gruposResumo = [], origemConvite = {};   // links de grupo (contadores) e de qual convite veio cada pessoa
@@ -214,13 +214,13 @@ const temListaNoLink = url => /[?&]lista=/.test(url);
 function textoConvite(url){
   const dono = !perfisAtivos || profile?.papel === "dono";
   const lista = temListaNoLink(url) ? "\nJá deixei uma lista separada para você começar." : "";
-  if(dono) return "Oi! Criei um app chamado Dieville Watches e queria que você estivesse entre as primeiras pessoas a usar.\n\nNos fins de semana eu perdia mais tempo escolhendo o que ver do que vendo. Com ele você:" + ITENS_CONVITE
+  if(dono) return "Oi! Criei um app chamado The Watchlist e queria que você estivesse entre as primeiras pessoas a usar.\n\nNos fins de semana eu perdia mais tempo escolhendo o que ver do que vendo. Com ele você:" + ITENS_CONVITE
     + "\n\nSeu convite: " + url + "\nÉ só entrar com o Google, o acesso já fica liberado. O link é só seu e vale por 7 dias." + lista + FECHO_CONVITE;
-  return "Oi! Estou usando o Dieville Watches para guardar o que quero assistir e queria te mostrar.\n\nCom ele você:" + ITENS_CONVITE
+  return "Oi! Estou usando o The Watchlist para guardar o que quero assistir e queria te mostrar.\n\nCom ele você:" + ITENS_CONVITE
     + "\n\nSeu convite: " + url + "\nEntre com o Google e peça acesso. O Dieville, que criou o app, libera por lá. O link é só seu e vale por 7 dias." + lista;
 }
 function textoConviteGrupo(url, liberar){
-  return "Oi, pessoal! Criei um app chamado Dieville Watches e queria que vocês estivessem entre os primeiros a usar.\n\nA ideia é perder menos tempo escolhendo o que assistir. Com ele vocês:\n• guardam séries, filmes e animes num lugar só\n• dizem como está a energia do dia e veem só o que combina\n• veem o que os amigos estão assistindo e comentam sem spoiler\n\nPara entrar: " + url + "\n"
+  return "Oi, pessoal! Criei um app chamado The Watchlist e queria que vocês estivessem entre os primeiros a usar.\n\nA ideia é perder menos tempo escolhendo o que assistir. Com ele vocês:\n• guardam séries, filmes e animes num lugar só\n• dizem como está a energia do dia e veem só o que combina\n• veem o que os amigos estão assistindo e comentam sem spoiler\n\nPara entrar: " + url + "\n"
     + (liberar ? "É só entrar com o Google, o acesso já fica liberado." : "Entre com o Google e peça acesso. Eu libero por lá e vocês já podem usar.")
     + (temListaNoLink(url) ? "\nJá deixei uma lista separada para vocês começarem." : "") + FECHO_CONVITE;
 }

@@ -1,4 +1,4 @@
-/* Dieville Watches: app */
+/* The Watchlist: app */
 let shows = [];
 let lists = [];
 let viewingListId = null;
@@ -469,7 +469,7 @@ async function generateListImage(list){
 
   ctx.fillStyle = '#e8a33d';
   ctx.font = '700 13px Arial';
-  ctx.fillText('DIEVILLE WATCHES', 32, 38);
+  ctx.fillText('THE WATCHLIST', 32, 38);
   ctx.fillStyle = '#f2f0ea';
   ctx.font = '700 30px Georgia';
   ctx.fillText(truncateText(ctx, list.nome, W - 64), 32, 76);
@@ -1481,7 +1481,7 @@ async function showRequest(){
   const o = origemSalva();
   if(o.lista){
     const { data: l } = await sbPublico.from('lists').select('nome').eq('id', o.lista).eq('publica', true).maybeSingle();
-    if(l) document.getElementById('reqIntro').textContent = `Você chegou pela lista "${l.nome}". O Dieville Watches é só para convidados: envie seu pedido e o Dieville decide.`;
+    if(l) document.getElementById('reqIntro').textContent = `Você chegou pela lista "${l.nome}". O The Watchlist é só para convidados: envie seu pedido e o Dieville decide.`;
   }
   if(o.convite) document.getElementById('reqIntro').textContent += " (O convite deste link já foi usado ou expirou.)";
   document.getElementById('btnSendRequest').onclick = async ()=>{
@@ -1544,7 +1544,7 @@ async function rotearConta(){
         semParametros();
         profile = await loadProfile();
         await startApp();
-        showToast(data.importados ? `Bem-vindo! ${plural(data.importados, "título importado", "títulos importados")} da lista` : "Bem-vindo ao Dieville Watches!");
+        showToast(data.importados ? `Bem-vindo! ${plural(data.importados, "título importado", "títulos importados")} da lista` : "Bem-vindo ao The Watchlist!");
         return;
       }
     }
@@ -1574,7 +1574,7 @@ async function loadPublicList(id){
   let donoNome = "";
   try{ const r = await sbPublico.rpc('list_owner_name', { p_lista: id }); donoNome = r.data || ""; }catch(e){}
   if(donoNome) document.querySelector('#publicView .eyebrow').innerHTML = `<span class="dot"></span> Lista de ${donoNome}`;
-  document.title = `${l.nome} · Dieville Watches`;
+  document.title = `${l.nome} · The Watchlist`;
   document.getElementById('pubTitle').textContent = l.nome;
   const ids = l.show_ids || [];
   renderPublicCta(l, ids.length, donoNome || "Dieville");
@@ -1622,14 +1622,14 @@ async function renderPublicCta(l, n, donoNome){
     if(c && c.valido){
       box.className = "pub-cta inv";
       box.innerHTML = c.grupo
-        ? `<b class="h">Seu convite para o Dieville Watches 🎟️</b><p>Crie sua watchlist${n ? ` e comece com ${plural(n, "título", "títulos")}` : ""}. Organize tudo pela sua energia do dia.</p><div class="row-btns">${gbtn}</div><small>Convite: ${esc(c.nome)}. Entre com o Google${c.liberar ? " e já fica liberado" : " e peça acesso"}.</small>`
+        ? `<b class="h">Seu convite para o The Watchlist 🎟️</b><p>Crie sua watchlist${n ? ` e comece com ${plural(n, "título", "títulos")}` : ""}. Organize tudo pela sua energia do dia.</p><div class="row-btns">${gbtn}</div><small>Convite: ${esc(c.nome)}. Entre com o Google${c.liberar ? " e já fica liberado" : " e peça acesso"}.</small>`
         : `<b class="h">${esc(c.nome)}, seu convite chegou 🎟️</b><p>Crie sua watchlist e comece com ${n ? `estes ${plural(n, "título", "títulos")}` : "o pé direito"}. Organize tudo pela sua energia do dia.</p><div class="row-btns">${gbtn}</div><small>Convite de uso único.</small>`;
       box.style.display = "block"; return;
     }
   }
   // sem convite: pedir acesso
   box.className = "pub-cta";
-  box.innerHTML = `<b class="h">Quer sua própria watchlist?</b><p>O Dieville Watches é só para convidados. Peça acesso e ${donoNome === "Dieville" ? "o Dieville" : "o dono"} decide.</p><div class="row-btns"><button class="btn btn-ghost" data-google>Pedir acesso</button></div>`;
+  box.innerHTML = `<b class="h">Quer sua própria watchlist?</b><p>O The Watchlist é só para convidados. Peça acesso e ${donoNome === "Dieville" ? "o Dieville" : "o dono"} decide.</p><div class="row-btns"><button class="btn btn-ghost" data-google>Pedir acesso</button></div>`;
   box.style.display = "block";
 }
 
@@ -1641,7 +1641,7 @@ async function loadInviteLanding(){
   const box = document.getElementById('pubCta');
   const gbtn = `<button class="btn btn-google" data-google>${document.querySelector('[data-google]').innerHTML}</button>`;
   if(c && c.valido){
-    document.getElementById('pubTitle').textContent = c.grupo ? "Seu convite para o Dieville Watches 🎟️" : `${c.nome}, seu convite chegou 🎟️`;
+    document.getElementById('pubTitle').textContent = c.grupo ? "Seu convite para o The Watchlist 🎟️" : `${c.nome}, seu convite chegou 🎟️`;
     document.getElementById('pubSub').textContent = "Organize séries, filmes e animes pela sua energia do dia.";
     box.className = "pub-cta inv"; box.innerHTML = `<div class="row-btns">${gbtn}</div><small>${c.grupo ? `Convite: ${esc(c.nome)}. Entre com o Google${c.liberar ? " e já fica liberado" : " e peça acesso"}.` : "Convite de uso único."}</small>`;
   }else{
@@ -1665,7 +1665,7 @@ async function startApp(){
   document.getElementById('tabAmigos').style.display = perfisAtivos ? "" : "none";
   document.getElementById('btnSeedCatalog').style.display = dono ? "" : "none";
   if(!dono){
-    document.querySelector('#firstRunState .display').textContent = "Bem-vindo ao Dieville Watches 👋";
+    document.querySelector('#firstRunState .display').textContent = "Bem-vindo ao The Watchlist 👋";
     document.querySelector('#firstRunState .display + div').textContent = "Use o “+ Adicionar” para buscar seu primeiro título. É só digitar o nome.";
   }
   document.body.classList.add('loading');

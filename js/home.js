@@ -1,4 +1,4 @@
-/* Dieville Watches: home D (31/10/2026)
+/* The Watchlist: home D (31/10/2026)
    A pergunta "O que vou assistir hoje?" vem com dois cartões que já respondem:
    Continuar de onde parei e Algo novo (sugestão pela energia). Pessoa nova vê "Comece por aqui".
    Também: filtro Onde assistir, marca como link para o início, Escolhe pra mim pelo menu e abas com pista de rolagem. */

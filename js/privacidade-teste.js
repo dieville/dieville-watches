@@ -1,4 +1,4 @@
-/* Dieville Watches: aviso de privacidade do teste e Microsoft Clarity (01/11/2026)
+/* The Watchlist: aviso de privacidade do teste e Microsoft Clarity (01/11/2026)
    Só funciona se CLARITY_ID (config.js) estiver preenchido. Nada é carregado antes do "Aceitar". */
 const PRIV_KEY = "dw-clarity";
 const privLer = ()=>{ try{ return localStorage.getItem(PRIV_KEY); }catch(e){ return null; } };
