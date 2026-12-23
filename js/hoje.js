@@ -91,11 +91,22 @@ function favoritoHTML(e){
   const f = fav[new Date().getDate() % fav.length];
   return `<button type="button" class="hj-fav" data-dc-abrir="${f.id}"><i style="${capaDe(f)}"></i><span><small>Rever um favorito</small><b>${esc(f.titulo)}</b></span></button>`;
 }
-function continuarHTML(){
+function continuarHTML(max){
   const cont = typeof titulosContinuar === "function" ? titulosContinuar() : [];
   if(!cont.length) return "";
-  return `<div class="hj-sec"><h2 class="hj-h">Continuar ${cont.length > 3 ? `<button type="button" class="dc-link" data-hj-quick="Assistindo">Ver todos (${cont.length})</button>` : ""}</h2><div class="hj-cont">${cont.slice(0, 8).map(s=>
-    `<button type="button" class="hj-c" data-dc-abrir="${s.id}" aria-label="Continuar ${esc(s.titulo)}"><i style="${capaDe(s)}">${typeof seloCapa === "function" ? seloCapa(s) : ""}</i><b>${esc(s.titulo)}</b><small>${s.tipo === "Filme" ? "Filme" : s.episodio ? `T${s.temporada || 1} · E${s.episodio}` : "Onde parou?"}</small></button>`).join("")}</div></div>`;
+  return `<div class="hj-sec"><h2 class="hj-h">Continuar ${cont.length > (max || 3) ? `<button type="button" class="dc-link" data-hj-quick="Assistindo">Ver todos (${cont.length})</button>` : ""}</h2><div class="hj-cont">${cont.slice(0, max || 8).map(s=>
+    `<div class="hj-cw">${s.tipo !== "Filme" ? `<button type="button" class="hj-mais1" data-hj-mais1="${s.id}" aria-label="Vi o próximo episódio de ${esc(s.titulo)}: E${(s.episodio || 0) + 1}">+1</button>` : ""}<button type="button" class="hj-c" data-dc-abrir="${s.id}" aria-label="Continuar ${esc(s.titulo)}"><i style="${capaDe(s)}">${typeof seloCapa === "function" ? seloCapa(s) : ""}</i><b>${esc(s.titulo)}</b><small>${s.tipo === "Filme" ? "Filme" : s.episodio ? `T${s.temporada || 1} · E${s.episodio}` : "Onde parou?"}</small></button></div>`).join("")}</div></div>`;
+}
+function vazioHTML(){
+  const n = shows.length, falta = MIN_HOME_ENERGIA - n;
+  return `<div class="hj-vz"><h2 class="hj-vz-h">Me conte ${MIN_HOME_ENERGIA} títulos e eu começo a sugerir</h2>
+    <p>Toda noite eu pergunto como você está e quanto tempo tem, e trago o que combina da sua lista.</p>
+    <div class="hj-vz-bar" role="img" aria-label="${n} de ${MIN_HOME_ENERGIA} títulos">${Array.from({ length: MIN_HOME_ENERGIA }, (_, i)=> `<i class="${i < n ? "on" : ""}"></i>`).join("")}</div>
+    <small>${n} de ${MIN_HOME_ENERGIA}${falta > 0 ? ` · faltam ${falta}` : ""}</small>
+    <button type="button" class="btn btn-primary" data-hj-buscar-add><svg class="svc-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Buscar um título</button>
+    <button type="button" class="btn btn-ghost" data-nav-ir="descobrir">Ver o que está em alta</button></div>
+    <h3 class="hj-h">Como funciona a classificação</h3>
+    <div class="hj-vz-cls"><b class="am">Leve</b> dá para ver cansado. <b>Médio</b> pede alguma atenção. <b>Pede foco</b> é para quando você está inteiro. É a mesma para todos, e você pode sugerir outra na ficha do título.</div>`;
 }
 function renderHoje(){
   let box = document.getElementById('hoje');
@@ -104,15 +115,23 @@ function renderHoje(){
     document.getElementById('dirCards').before(box);
   }
   const outros = filters.status !== "all" || filters.tipo !== "all" || filters.genero !== "all" || filters.onde !== "all" || filters.carga !== "all" || filters.search || viewingListId;
-  const ativo = !outros && shows.length >= MIN_HOME_ENERGIA && (!document.body.dataset.tab || document.body.dataset.tab === "catalogo");
+  const naHome = !document.body.dataset.tab || document.body.dataset.tab === "catalogo";
+  if(!outros && naHome && shows.length < MIN_HOME_ENERGIA && document.body.dataset.mode === "app"){
+    document.body.classList.remove('hoje-on'); document.body.classList.add('hoje-vazio');
+    box.innerHTML = vazioHTML(); return;
+  }
+  document.body.classList.remove('hoje-vazio');
+  const ativo = !outros && shows.length >= MIN_HOME_ENERGIA && naHome;
   document.body.classList.toggle('hoje-on', ativo);
   if(!ativo){ box.innerHTML = ""; return; }
   const e = hojeEstado();
-  box.innerHTML = faixaHTML() + (e.pronto ? respostaCompacta(e) + continuarHTML() : `<div class="hj-grade">${perguntaHTML(e)}${continuarHTML()}</div>`);
+  const assistindo = shows.some(x=> x.status === "Assistindo");
+  box.innerHTML = faixaHTML() + (e.pronto ? respostaCompacta(e) + continuarHTML()
+    : assistindo ? continuarHTML(innerWidth < 700 ? 3 : 6) + `<div class="hj-grade hj-g1">${perguntaHTML(e)}</div>` : `<div class="hj-grade">${perguntaHTML(e)}${continuarHTML()}</div>`);
 }
 const _aoRenderHoje = aoRenderCatalogo;
 aoRenderCatalogo = function(list){ _aoRenderHoje(list); renderHoje(); };
-document.addEventListener('click', e=>{
+document.addEventListener('click', async e=>{
   const box = document.getElementById('hoje'); if(!box || !box.contains(e.target)) return;
   const st = hojeEstado(), t = e.target;
   const en = t.closest('[data-hj-energia]'), tp = t.closest('[data-hj-tempo]');
@@ -120,6 +139,12 @@ document.addEventListener('click', e=>{
   if(t.closest('[data-hj-ver]')){ st.pronto = true; hojeIdx = 0; salvarHoje(st); renderHoje(); return; }
   if(t.closest('[data-hj-mudar]')){ st.pronto = false; salvarHoje(st); renderHoje(); return; }
   if(t.closest('[data-hj-outra]')){ hojeIdx += 5; renderHoje(); return; }
+  if(t.closest('[data-hj-buscar-add]')){ document.getElementById('btnAdd')?.click(); return; }
+  const m1 = t.closest('[data-hj-mais1]');
+  if(m1){ const s = shows.find(x=> x.id === m1.dataset.hjMais1); if(!s) return; m1.disabled = true;
+    const antes = { episodio: s.episodio ?? null, temporada: s.temporada ?? null };
+    const novo = await salvarCampos(s.id, { episodio: (s.episodio || 0) + 1, temporada: s.temporada || 1 }); m1.disabled = false; if(!novo) return;
+    showToast(`${novo.titulo}: T${novo.temporada} · E${novo.episodio} visto`, { acao:"Desfazer", ms:6000, onAcao: async ()=>{ if(await salvarCampos(s.id, antes)) showToast("Episódio desfeito"); } }); return; }
   if(t.closest('[data-hj-fb]')){ if(typeof abrirFeedback === "function") abrirFeedback(); return; }
   const hn = t.closest('[data-hj-nov]'); if(hn){ setTab(hn.dataset.hjNov); return; }
   const ab = t.closest('[data-dc-abrir]');

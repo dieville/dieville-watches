@@ -132,3 +132,10 @@ function botaoVoltarPerfil(){
 }
 new MutationObserver(botaoVoltarPerfil).observe(document.body, { attributes:true, attributeFilter:["data-tab"] });
 document.addEventListener('click', e=>{ if(e.target.closest('[data-pf-voltar]')){ abrirPerfil(); marcarNav(); } });
+/* Lupa no topo do celular: abre a Minha lista com a busca focada (23/12) */
+document.getElementById('btnLupaTop')?.addEventListener('click', ()=>{
+  if(document.body.dataset.tab !== "catalogo") setTab("catalogo");
+  if(shows.length < MIN_HOME_ENERGIA){ document.getElementById('btnAdd')?.click(); return; }
+  const q = document.getElementById('search'); const fb = document.querySelector('.filter-box');
+  fb?.scrollIntoView({ behavior:"smooth", block:"start" }); setTimeout(()=> q?.focus({ preventScroll:true }), 350);
+});

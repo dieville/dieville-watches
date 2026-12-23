@@ -77,6 +77,7 @@ function fichaHTML(s, publico){
         ${(s.streaming || []).length ? `<div class="fx-streams">${s.streaming.map(x=> linkServico(x, s.titulo)).join("")}</div>` : ""}
       </div>
     </div>
+    ${publico ? "" : `<label class="fx-stsel"><span class="sr-only">Status</span><span aria-hidden="true">Status:</span><select id="fxStSel" aria-label="Status">${STATUS_FICHA.filter(x=> !(tipo === "Filme" && x === "Aguardando Nova Temporada")).map(x=> `<option value="${esc(x)}" ${s.status === x ? "selected" : ""}>${esc(statusLabel(x))}</option>`).join("")}</select><svg class="svc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></label>`}
     <div class="fx-notas">
       <div><small>Nota no TMDB</small><b>${temNota ? `★ ${Number(s.nota).toFixed(1).replace(".", ",")}` : "Sem nota"}</b></div>
       ${publico ? "" : `<div class="fx-nota-minha"><small id="fxMinhaLab">Sua nota</small><span class="stars-in" role="radiogroup" aria-labelledby="fxMinhaLab">${estrelas}</span></div>`}
@@ -144,6 +145,7 @@ function ligarAcoesFicha(corpo, s, origem){
     if(cm){ dlg.corpo.querySelector('#fxComum')?.replaceWith(cm); }
     ligarAcoesFicha(dlg.corpo, novo, origem); dlg.ov.querySelector('.modal').scrollTop = y; };
   window._fxReabrir = reabrir;
+  corpo.querySelector('#fxStSel')?.addEventListener('change', ev=>{ corpo.querySelector(`#fxStatus .chip[data-st="${CSS.escape(ev.target.value)}"]`)?.click(); });
   corpo.querySelector('#fxCorrigir')?.addEventListener('click', ()=> abrirCorrigir(s, origem));
   corpo.querySelector('#fxIrEps')?.addEventListener('click', ()=> document.getElementById('fxEps')?.scrollIntoView({ behavior:"smooth", block:"start" }));
   corpo.querySelectorAll('#fxStatus .chip').forEach(c=> c.onclick = async ()=>{
