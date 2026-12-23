@@ -8,7 +8,11 @@ async function carregarAvisos(){
   avisos = error ? [] : (data || []);
 }
 const avisoDe = s=> (avisos || []).find(a=> a.tmdb_media === s.tmdbMedia && a.tmdb_id === s.tmdbId);
+const encerradas = ()=>{ try{ return JSON.parse(localStorage.getItem('tw-encerradas') || "{}"); }catch(e){ return {}; } };
+function marcarEncerrada(s, status){ const e = encerradas(); e[s.tmdbId] = status === "Ended" || status === "Canceled"; try{ localStorage.setItem('tw-encerradas', JSON.stringify(e)); }catch(x){} }
+const estaEncerrada = s=> !!encerradas()[s.tmdbId];
 function avisoLigado(s){
+  if(estaEncerrada(s)) return false;
   const a = avisoDe(s);
   if(a) return a.ativo;
   return s.status === "Aguardando Nova Temporada";
@@ -97,6 +101,8 @@ async function montarAvisoFicha(s){
   const fx = document.querySelector('.modal .fx'); if(!fx) return;
   let box = document.getElementById('fxAviso');
   if(!box){ box = document.createElement('div'); box.id = 'fxAviso'; fx.querySelector('.fx-dados')?.before(box); }
+  if(!(s.id in (montarAvisoFicha.vistos ||= {}))){ montarAvisoFicha.vistos[s.id] = 1; try{ const d = await tmdbGet(`tv/${s.tmdbId}`); marcarEncerrada(s, d.status); }catch(e){} }
+  if(estaEncerrada(s)){ box.innerHTML = `<div class="pv-av fim">${SINO}<span><b>Série encerrada</b><small>Não há próxima temporada para avisar.</small></span></div>`; return; }
   const on = avisoLigado(s), auto = !avisoDe(s) && s.status === "Aguardando Nova Temporada";
   box.innerHTML = `<button type="button" class="pv-av ${on ? "on" : ""}" role="switch" aria-checked="${on}" data-aviso>${SINO}<span><b>Avisar quando sair</b><small>${on ? (auto ? "Ligado sozinho porque você está aguardando a próxima temporada. Aparece em Novidades quando tiver data e no dia." : "Ligado. Aparece em Novidades quando tiver data e no dia.") : "Desligado. Ligue para saber da próxima temporada."}</small></span><i class="sw ${on ? "on" : ""}" aria-hidden="true"></i></button>`;
 }

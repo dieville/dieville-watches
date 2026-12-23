@@ -11,7 +11,7 @@ const navItem = (k, t)=> `<button type="button" class="nv-i" data-nav="${k}">${n
 (function montarNav(){
   const nav = document.createElement('nav');
   nav.className = 'tw-nav app-only'; nav.setAttribute('aria-label', 'Navegação principal');
-  nav.innerHTML = `<div class="nv-marca" aria-hidden="true">The Watchlist</div>${navItem("hoje", "Hoje")}${navItem("lista", "Minha lista")}<button type="button" class="nv-mais" data-nav="mais" aria-label="Adicionar título"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Adicionar</span></button>${navItem("amigos", "Novidades")}${navItem("perfil", "Perfil")}`;
+  nav.innerHTML = `<div class="nv-marca" aria-hidden="true"><img src="img/icon-192.png" alt="" width="32" height="32">The Watchlist</div>${navItem("hoje", "Hoje")}${navItem("lista", "Minha lista")}<button type="button" class="nv-mais" data-nav="mais" aria-label="Adicionar título"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Adicionar</span></button>${navItem("amigos", "Novidades")}${navItem("perfil", "Perfil")}`;
   document.body.appendChild(nav);
   document.body.classList.add('tw-nav-on');
   // Perfil reúne o que estava espalhado no topo: listas e, para o dono, usuários

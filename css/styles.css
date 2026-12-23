@@ -1347,3 +1347,10 @@ body.tw-nav-on #novFaixa{ display:none !important; }
 #amTopo .am-feed .am-fc{ margin:0; padding:10px 12px; } #amTopo .am-po{ width:48px; }
 #amTopo .am-feed .am-tx{ font-size:13px; }
 #amTopo .am-feed{ align-items:start; }
+
+/* correções 23/12 (2) */
+@media (min-width:1000px){ body.tw-nav-on .topbar{ display:none !important; } body.tw-nav-on .hoje{ padding-top:24px; } }
+.nv-marca{ display:none; align-items:center; gap:10px; } @media (min-width:1000px){ .nv-marca{ display:flex !important; } .nv-marca img{ border-radius:8px; } }
+.fx-dados .fx-row:last-child{ border-bottom:none; } .ep-box{ border-top:none; margin-top:8px; }
+.pv-av.fim{ cursor:default; border-color:var(--line); } .pv-av.fim > svg{ color:var(--text-dim); }
+.nv-marca{ white-space:nowrap; font-size:16px !important; }

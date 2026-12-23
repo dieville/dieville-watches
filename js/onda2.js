@@ -31,7 +31,7 @@ function abrirFiltros(abrir){
   else document.getElementById('btnFiltros').focus();
 }
 document.getElementById('btnFiltros').onclick = ()=> abrirFiltros(true);
-document.getElementById('btnFiltros2').onclick = ()=> abrirFiltros(true);
+document.getElementById('btnFiltros2')?.addEventListener('click', ()=> abrirFiltros(true));
 sheetBg.onclick = ()=> abrirFiltros(false);
 document.getElementById('btnSheetVer').onclick = ()=> abrirFiltros(false);
 document.getElementById('btnSheetLimpar').onclick = ()=>{ const c = filters.carga; resetFilters(); filters.carga = c; setEnergia(c); };

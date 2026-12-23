@@ -40,8 +40,11 @@ function faixaHTML(){
   </div>`;
 }
 function avisoAmigos(){
-  const b = document.getElementById('novBadge'), n = b && b.style.display !== "none" ? Number(b.textContent) || 0 : 0;
-  return n ? `<button type="button" class="hj-ind" data-nav="amigos">${n === 1 ? "1 novidade" : `${n} novidades`} ›</button>` : "";
+  const b = document.getElementById('novBadge'), amg = b && b.style.display !== "none" ? Number(b.textContent) || 0 : 0;
+  const meus = (typeof novTemporadas !== "undefined" ? novTemporadas : []).filter(t=> t.urg <= 1).length;
+  const n = amg + meus; if(!n) return "";
+  const txt = meus && amg ? `${plural(meus, "novidade", "novidades")} nos seus títulos e ${amg} de amigos` : meus ? `${plural(meus, "novidade", "novidades")} nos seus títulos` : `${plural(amg, "novidade", "novidades")} de amigos`;
+  return `<button type="button" class="hj-ind" data-hj-nov="${meus ? "novidades" : "amigos"}">${txt} ›</button>`;
 }
 function perguntaHTML(e){
   const op = (lista, chave)=> lista.map(([v, t])=> `<button type="button" role="radio" aria-checked="${e[chave] === v}" class="${e[chave] === v ? "on" : ""}" data-hj-${chave}="${v}">${t}</button>`).join("");
@@ -115,7 +118,7 @@ document.addEventListener('click', e=>{
   if(t.closest('[data-hj-ver]')){ st.pronto = true; hojeIdx = 0; salvarHoje(st); renderHoje(); return; }
   if(t.closest('[data-hj-mudar]')){ st.pronto = false; salvarHoje(st); renderHoje(); return; }
   if(t.closest('[data-hj-outra]')){ hojeIdx += 5; renderHoje(); return; }
-  if(t.closest('.hj-ind')){ setTab('novidades'); return; }
+  const hn = t.closest('[data-hj-nov]'); if(hn){ setTab(hn.dataset.hjNov); return; }
   const ab = t.closest('[data-dc-abrir]');
   if(ab){ const s = shows.find(x=> x.id === ab.dataset.dcAbrir); if(s) abrirFicha(s, ab); return; }
   const q = t.closest('[data-hj-quick]');
