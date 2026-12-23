@@ -23,7 +23,7 @@ const navItem = (k, t)=> `<button type="button" class="nv-i" data-nav="${k}">${n
 })();
 function destinoAtual(){
   const t = document.body.dataset.tab || "catalogo";
-  if(t === "amigos" || t === "novidades") return "amigos";
+  if(t === "amigos" || t === "novidades" || t === "descobrir") return "amigos";
   if(t === "listas" || t === "pessoas" || t === "perfil") return "perfil";
   const lista = document.getElementById('queroMuito') || document.getElementById('resultsBar');
   return lista && lista.getBoundingClientRect().top < window.innerHeight * .35 ? "lista" : "hoje";

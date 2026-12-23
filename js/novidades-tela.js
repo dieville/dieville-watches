@@ -45,6 +45,10 @@ function renderParaVoce(){
   if(vem.length) html += `<h3 class="am-h">Vem aí no que você acompanha</h3>` + vem.map(cartaoPV).join("");
   if(espera.length) html += `<h3 class="am-h">Com aviso ligado</h3>` + espera.slice(0, 12).map(s=> `<div class="pv-c" data-pv="${s.id}" role="button" tabindex="0"><i style="${s.imagem ? `background-image:url('${esc(s.imagem)}')` : `background:${posterGradient(s.titulo)}`}"></i>
       <div><span class="pv-tag">${SINO} AVISAR</span><b>${esc(s.titulo)}</b><small>Ainda sem data. Avisamos quando a próxima temporada for anunciada e quando sair.</small></div></div>`).join("");
+  const fora = (avisos || []).filter(a=> a.ativo && !shows.some(s=> s.tmdbId === a.tmdb_id && s.tmdbMedia === a.tmdb_media));
+  if(fora.length) html += `<h3 class="am-h">Lançamentos que você pediu para avisar</h3>` + fora.map(a=>{ const d = a.data_lancamento, dias = d ? Math.round((new Date(d + "T12:00:00") - new Date()) / 864e5) : null;
+    const quando = d ? (dias <= 0 ? "Já saiu" : `Estreia em ${plural(dias, "dia", "dias")} (${new Date(d + "T12:00:00").toLocaleDateString('pt-BR')})`) : "Ainda sem data";
+    return `<div class="pv-c" data-dc-ficha="${a.tmdb_media}:${a.tmdb_id}" role="button" tabindex="0"><i style="${a.imagem_url ? `background-image:url('${esc(a.imagem_url)}')` : `background:${posterGradient(a.titulo || "")}`}"></i><div><span class="pv-tag ${dias !== null && dias <= 0 ? "v" : ""}">${SINO} ${dias !== null && dias <= 0 ? "SAIU" : "AVISAR"}</span><b>${esc(a.titulo || "")}</b><small>${quando}</small></div></div>`; }).join("");
   if(!html) html = `<div class="empty-sm">Nada novo nos seus títulos por enquanto. Quando sair episódio ou temporada nova do que você acompanha, aparece aqui.</div>`;
   box.innerHTML = html;
 }
