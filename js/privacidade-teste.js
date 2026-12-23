@@ -42,7 +42,7 @@ function mostrarAviso(){
   if(document.getElementById('privAviso')) return;
   const d = document.createElement('div');
   d.id = "privAviso"; d.className = "priv-aviso"; d.setAttribute('role', 'region'); d.setAttribute('aria-label', 'Privacidade do teste');
-  d.innerHTML = `<b>Ajude a melhorar o app</b><p>Durante o teste, gravamos como você usa as telas para achar o que atrapalha. Textos que você escreve e nomes de amigos ficam escondidos na gravação. <button type="button" class="b3" data-priv-mais>Saiba mais</button></p>
+  d.innerHTML = `<b>Posso gravar como você usa as telas?</b><p>É para achar o que atrapalha. Textos e nomes de amigos ficam escondidos.</p><button type="button" class="priv-mais" data-priv-mais>Saiba mais</button>
     <div class="priv-btns"><button type="button" class="b2" data-priv="nao">Recusar</button><button type="button" class="b2" data-priv="sim">Aceitar</button></div>`;
   document.body.appendChild(d);
 }

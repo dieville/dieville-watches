@@ -1585,3 +1585,8 @@ body.hoje-vazio header.hero, body.hoje-vazio #dirCards, body.hoje-vazio #energia
 .inv-acts{ display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; } .inv-acts .btn{ display:inline-flex; align-items:center; gap:6px; min-height:44px; width:auto; }
 .inv-acts .btn-primary{ flex:1; justify-content:center; }
 @media (max-width:999px){ body[data-mode="app"] .priv-aviso{ bottom:calc(92px + env(safe-area-inset-bottom)); } } @media (min-width:1000px){ .priv-aviso{ left:auto; right:24px; bottom:24px; } }
+/* Aviso de privacidade no padrão do The DS (23/12, aprovado) */
+.priv-aviso{ background:#26231acc; backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); border:1px solid #ffffff2b; border-radius:22px; padding:16px; }
+.priv-aviso b{ font:700 17px 'Space Grotesk',sans-serif; } .priv-aviso p{ font-size:14px; color:#d6d4cc; margin:0; }
+.priv-mais{ display:inline-flex; align-items:center; min-height:44px; padding:0; background:none; border:none; color:var(--amber); text-decoration:underline; font:600 13px 'Inter',sans-serif; cursor:pointer; }
+.priv-aviso .priv-btns{ display:flex; gap:8px; } .priv-aviso .priv-btns .b2{ flex:1; min-height:44px; border-radius:22px; }

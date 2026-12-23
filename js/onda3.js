@@ -193,7 +193,8 @@ aoIniciarApp = async function(){
   try{
     const n = (Number(localStorage.getItem('dw-visitas')) || 0) + 1; localStorage.setItem('dw-visitas', n);
     const celular = window.matchMedia('(max-width:640px)').matches;
-    if(celular && n >= 3 && !instalado() && !localStorage.getItem('dw-instalar-visto')){
+    const privPendente = typeof CLARITY_ID !== "undefined" && CLARITY_ID && typeof privLer === "function" && !privLer(); // um aviso por vez: privacidade primeiro
+    if(celular && n >= 3 && !privPendente && !document.getElementById('privAviso') && !instalado() && !localStorage.getItem('dw-instalar-visto')){
       localStorage.setItem('dw-instalar-visto', '1');
       const d = document.createElement('div');
       d.id = "instalarBanner"; d.className = "inst-banner"; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Instalar o app');
