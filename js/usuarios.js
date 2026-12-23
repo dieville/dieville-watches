@@ -209,7 +209,7 @@ async function copiarOuCompartilhar(url, titulo){
 }
 /* mensagens de convite (revisadas com UX copy em 08/11/2026): sem gênero, dizem como entrar e citam a lista quando o link leva uma */
 const ITENS_CONVITE = "\n• guarda séries, filmes e animes num lugar só\n• diz como está a energia do dia e vê só o que combina\n• toca em Escolhe pra mim e recebe 3 sugestões\n• vê o que os amigos estão assistindo e comenta sem spoiler";
-const FECHO_CONVITE = "\n\nÉ uma versão inicial. Achou um erro ou teve uma ideia? Toque em 💬 Feedback no app.";
+const FECHO_CONVITE = "\n\nÉ uma versão inicial. Achou um erro ou teve uma ideia? Toque no botão de feedback, no topo da tela Hoje.";
 const temListaNoLink = url => /[?&]lista=/.test(url);
 function textoConvite(url){
   const dono = !perfisAtivos || profile?.papel === "dono";
@@ -234,7 +234,7 @@ function abrirWhatsApp(texto){
 }
 /* bloco com mensagem editável + Copiar + WhatsApp (dentro de um container) */
 function mostrarMensagemConvite(box, url, textoFn){
-  box.innerHTML = `<label class="lab" for="invMsg">Mensagem (você pode editar antes de enviar)</label><textarea id="invMsg" rows="9" class="inv-msg"></textarea><div class="inv-acts"><button type="button" class="btn btn-primary" id="invMsgCopy">📋 Copiar mensagem</button><button type="button" class="btn btn-ghost" id="invMsgWa">💬 Enviar no WhatsApp</button></div>`;
+  box.innerHTML = `<label class="lab" for="invMsg">Mensagem (você pode editar antes de enviar)</label><textarea id="invMsg" rows="9" class="inv-msg"></textarea><div class="inv-acts"><button type="button" class="btn btn-primary" id="invMsgCopy">📋 Copiar mensagem</button><button type="button" class="btn btn-ghost" id="invMsgWa">Enviar no WhatsApp</button></div>`;
   const ta = box.querySelector('#invMsg'); ta.value = (textoFn || textoConvite)(url);
   box.querySelector('#invMsgCopy').onclick = ()=> copiarMensagem(ta.value);
   box.querySelector('#invMsgWa').onclick = ()=> abrirWhatsApp(ta.value);
@@ -251,7 +251,7 @@ function gruposHTML(){
     const st = c.cancelado ? `<span class="pill-s ps-off">DESATIVADO</span>` : dias <= 0 ? `<span class="pill-s ps-off">EXPIRADO</span>` : cheio ? `<span class="pill-s ps-off">LIMITE ATINGIDO</span>` : lib ? `<span class="pill-s ps-ok">LIBERA NA HORA</span>` : `<span class="pill-s ps-wait">APROVA UMA A UMA</span>`;
     const cont = lib ? `${c.usos || 0} de ${c.limite} entraram${r.esperando ? ` · ${r.esperando} esperando` : ""}` : `${r.pediram} pediram · ${r.aprovados} aprovados · ${r.esperando} esperando${c.limite ? ` · limite ${c.limite}` : ""}`;
     const quando = c.cancelado ? "" : dias > 0 ? ` · expira em ${plural(dias, "dia", "dias")}` : "";
-    return `<div class="pcard"><b>${esc(c.nome)}</b>${st}<div class="meta2">${cont}${quando}</div>${ativo ? `<div class="acts"><button class="btn btn-ghost" data-gcopy="${c.id}">📋 Copiar mensagem</button><button class="btn btn-ghost" data-gwa="${c.id}">💬 WhatsApp</button>${lib ? `<button class="btn btn-ghost" data-gmanual="${c.id}">Voltar a aprovar uma a uma</button>` : ""}<button class="btn btn-no" data-cancel="${c.id}">Desativar link</button></div>` : ""}${r.esperando ? `<div class="acts"><button class="btn btn-ghost" data-aprovar-grupo="${c.id}">Aprovar os ${r.esperando}</button></div>` : ""}</div>`;
+    return `<div class="pcard"><b>${esc(c.nome)}</b>${st}<div class="meta2">${cont}${quando}</div>${ativo ? `<div class="acts"><button class="btn btn-ghost" data-gcopy="${c.id}">📋 Copiar mensagem</button><button class="btn btn-ghost" data-gwa="${c.id}">WhatsApp</button>${lib ? `<button class="btn btn-ghost" data-gmanual="${c.id}">Voltar a aprovar uma a uma</button>` : ""}<button class="btn btn-no" data-cancel="${c.id}">Desativar link</button></div>` : ""}${r.esperando ? `<div class="acts"><button class="btn btn-ghost" data-aprovar-grupo="${c.id}">Aprovar os ${r.esperando}</button></div>` : ""}</div>`;
   }).join("");
 }
 function renderConvites(){
@@ -265,7 +265,7 @@ function renderConvites(){
     const ativo = !c.usado_por && !c.cancelado && new Date(c.expira_em) > new Date();
     const st = c.usado_por ? `<span class="pill-s ps-ok">USADO</span>` : c.cancelado ? `<span class="pill-s ps-off">CANCELADO</span>` : !ativo ? `<span class="pill-s ps-off">EXPIRADO</span>` : `<span class="pill-s ps-wait">AGUARDANDO</span>`;
     const por = c.criado_por !== currentUser.id ? ` · feito por ${esc(nomeDe(c.criado_por))}` : "";
-    return `<div class="pcard"><b>${esc(c.nome)}</b>${st}<div class="meta2">${c.lista_id ? `Lista: ${esc(nomesListas[c.lista_id] || "de outra pessoa")} · ` : ""}criado em ${dataCurta(c.criado_em)}${por}${c.usado_por ? ` · aceito em ${dataCurta(c.usado_em)}` : ativo ? ` · expira em ${dataCurta(c.expira_em)}` : ""}</div>${ativo ? `<div class="acts"><button class="btn btn-ghost" data-copy="${c.id}">📋 Copiar mensagem</button><button class="btn btn-ghost" data-wa="${c.id}">💬 WhatsApp</button><button class="btn btn-no" data-cancel="${c.id}">Cancelar convite</button></div>` : ""}</div>`;
+    return `<div class="pcard"><b>${esc(c.nome)}</b>${st}<div class="meta2">${c.lista_id ? `Lista: ${esc(nomesListas[c.lista_id] || "de outra pessoa")} · ` : ""}criado em ${dataCurta(c.criado_em)}${por}${c.usado_por ? ` · aceito em ${dataCurta(c.usado_em)}` : ativo ? ` · expira em ${dataCurta(c.expira_em)}` : ""}</div>${ativo ? `<div class="acts"><button class="btn btn-ghost" data-copy="${c.id}">📋 Copiar mensagem</button><button class="btn btn-ghost" data-wa="${c.id}">WhatsApp</button><button class="btn btn-no" data-cancel="${c.id}">Cancelar convite</button></div>` : ""}</div>`;
   }).join("") : (convites.some(c=> c.grupo) ? "" : `<div class="empty-sm">Nenhum convite ainda.</div>`);
 }
 document.getElementById('invGrupos').addEventListener('click', e=>{

@@ -187,7 +187,7 @@ aoRenderListaPublica = async function(l, itens){
   const pe = document.getElementById('pubFooter');
   const membro = currentUser && profile?.status === "aprovado" && perfisAtivos;
   pe.innerHTML = `<div class="pub-fb">${membro
-    ? `<span>Tem uma ideia para o app ou viu algo errado?</span> <button type="button" class="linkbtn" id="btnPubFb">💬 Conte para o Dieville</button>`
+    ? `<span>Tem uma ideia para o app ou viu algo errado?</span> <button type="button" class="linkbtn" id="btnPubFb">Conte para o Dieville</button>`
     : `<span>Gostou do app? Quem tem conta pode reagir, comentar e mandar sugestões.</span> <button type="button" class="linkbtn" data-google>Entrar ou pedir acesso</button>`}</div>
     <div style="margin-top:10px">Lista feita no The Watchlist</div>`;
   const b = document.getElementById('btnPubFb');

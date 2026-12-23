@@ -34,6 +34,7 @@ document.getElementById('btnFiltros').onclick = ()=> abrirFiltros(true);
 document.getElementById('btnFiltros2')?.addEventListener('click', ()=> abrirFiltros(true));
 sheetBg.onclick = ()=> abrirFiltros(false);
 document.getElementById('btnSheetVer').onclick = ()=> abrirFiltros(false);
+document.getElementById('btnSheetX')?.addEventListener('click', ()=> abrirFiltros(false));
 document.getElementById('btnSheetLimpar').onclick = ()=>{ const c = filters.carga; resetFilters(); filters.carga = c; setEnergia(c); };
 document.addEventListener('keydown', e=>{ if(e.key === 'Escape' && document.body.classList.contains('filtros-open')) abrirFiltros(false); });
 function nFiltros(){ return ["genero","onde"].filter(k=> filters[k] !== "all").length + (["Aguardando Nova Temporada","Concluída","Abandonei"].includes(filters.status) ? 1 : 0); }
@@ -52,7 +53,7 @@ function renderContinuar(){
     <div class="ct-row">${itens.slice(0, 12).map(s=> `<div class="ct" data-ct="${s.id}" tabindex="0" role="button" aria-label="${esc(s.titulo)}: ver ficha">
       <div class="ct-po" style="${s.imagem ? `background-image:url('${esc(s.imagem)}')` : `background:${posterGradient(s.titulo)}`}"></div>
       <div class="ct-t"><b>${esc(s.titulo)}</b><small>${cargaEmoji(s.carga)}</small>
-        ${s.tipo === "Filme" ? "" : s.episodio ? `<div class="ct-acts"><span class="ct-prog">▶ T${s.temporada || 1} · E${s.episodio}</span><button type="button" class="rxn" data-ct-mais="${s.id}" aria-label="Mais um episódio de ${esc(s.titulo)}">+1 ep</button></div>`
+        ${s.tipo === "Filme" ? "" : s.episodio ? `<div class="ct-acts"><span class="ct-prog">T${s.temporada || 1} · E${s.episodio}</span><button type="button" class="rxn" data-ct-mais="${s.id}" aria-label="Mais um episódio de ${esc(s.titulo)}">+1 ep</button></div>`
           : `<div class="ct-acts"><button type="button" class="rxn" data-ct-onde="${s.id}">Onde você parou?</button></div>`}</div></div>`).join("")}</div>`;
 }
 document.getElementById('continuar').addEventListener('click', async e=>{

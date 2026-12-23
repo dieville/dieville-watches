@@ -24,15 +24,15 @@ function fraseRetorno(r){
   const alvo = r.atividade_tipo === "assistindo" ? `que você começou <b>${esc(r.titulo)}</b>`
     : r.atividade_tipo === "concluiu" ? `que você terminou <b>${esc(r.titulo)}</b>`
     : r.atividade_tipo === "lista" ? `sua lista <b>${esc(r.titulo)}</b>` : `sua novidade sobre <b>${esc(r.titulo)}</b>`;
-  return r.tipo === "curtida" ? `❤️ <b>${esc(r.nome)}</b> curtiu ${alvo}` : `💬 <b>${esc(r.nome)}</b> em ${esc(r.titulo)}: "${esc(r.texto)}"`;
+  return r.tipo === "curtida" ? `<svg class="svc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg> <b>${esc(r.nome)}</b> curtiu ${alvo}` : `<svg class="svc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg> <b>${esc(r.nome)}</b> em ${esc(r.titulo)}: "${esc(r.texto)}"`;
 }
 function capa(url, titulo){ return url ? `background-image:url('${esc(url)}')` : `background:${posterGradient(titulo || "")}`; }
 function botoesNovidade(a){
-  const vou = a.title_id && a.tipo !== "lista" ? `<button type="button" class="rxn" data-nv-vou="${a.id}">📌 Vou ver</button>` : "";
+  const vou = a.title_id && a.tipo !== "lista" ? `<button type="button" class="rxn" data-nv-vou="${a.id}"><svg class="svc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v17l-6-4-6 4z"/></svg> Vou ver</button>` : "";
   const abrir = a.tipo === "lista" && a.list_id ? `<a class="rxn" href="${location.pathname}?lista=${a.list_id}">Abrir lista</a>` : "";
   return `<div class="nv-rx">${vou}${abrir}
-    <button type="button" class="rxn ${a.eu_curti ? "on" : ""}" data-nv-curtir="${a.id}" aria-pressed="${a.eu_curti}" aria-label="Curtir">❤️${a.curtidas ? ` ${a.curtidas}` : ""}</button>
-    <button type="button" class="rxn" data-nv-com="${a.id}" aria-label="Comentar">💬${a.comentarios ? ` ${a.comentarios}` : ""}</button></div>`;
+    <button type="button" class="rxn ${a.eu_curti ? "on" : ""}" data-nv-curtir="${a.id}" aria-pressed="${a.eu_curti}" aria-label="Curtir"><svg class="svc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>${a.curtidas ? ` ${a.curtidas}` : ""}</button>
+    <button type="button" class="rxn" data-nv-com="${a.id}" aria-label="Comentar"><svg class="svc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>${a.comentarios ? ` ${a.comentarios}` : ""}</button></div>`;
 }
 
 /* ---------- carregar ---------- */
@@ -64,7 +64,7 @@ function cartaoFaixa(it){
   }
   if(it.k === "vinc"){
     return `<div class="nc tv" data-nv-conferir tabindex="0" role="button" aria-label="Conferir ${it.n} títulos">
-      <div class="po" style="display:grid;place-items:center;font-size:22px;background:#1b2c44">✨</div>
+      <div class="po" style="display:grid;place-items:center;font-size:22px;background:#1b2c44;color:#facc15"><svg class="svc-ic" viewBox="0 0 24 24" aria-hidden="true" style="width:22px;height:22px"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></div>
       <div class="t"><span class="ntag tv">📺 SEUS TÍTULOS</span><div>Confere ${plural(it.n, "título", "títulos")} para ativar ano e avisos de temporada</div><small>Um toque em cada capa certa</small>
         <div class="nv-rx"><button type="button" class="rxn pri" data-nv-conferir>Conferir</button></div></div></div>`;
   }
@@ -123,7 +123,7 @@ function itemFeedHTML(a){
     <div style="flex:1;min-width:0"><b>${esc(a.nome)}</b> ${fraseNovidade(a)}
       <div class="when">${tempoAtras(a.created_at)}${a.tipo === "comentario" && a.detalhe ? ` · "${esc(a.detalhe)}"` : ""}</div>
       ${botoesNovidade(a)}
-      ${(a.quem_curtiu || []).length ? `<div class="nv-quem">❤️ ${a.quem_curtiu.map(esc).join(", ")}${a.curtidas > a.quem_curtiu.length ? ` e mais ${a.curtidas - a.quem_curtiu.length}` : ""}</div>` : ""}
+      ${(a.quem_curtiu || []).length ? `<div class="nv-quem"><svg class="svc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg> ${a.quem_curtiu.map(esc).join(", ")}${a.curtidas > a.quem_curtiu.length ? ` e mais ${a.curtidas - a.quem_curtiu.length}` : ""}</div>` : ""}
       <div class="nv-coms" id="coms-${a.id}" hidden></div>
     </div></div>`;
 }

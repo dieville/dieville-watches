@@ -134,10 +134,18 @@ async function avisarDoTmdb(media, id, btn){
 }
 async function fichaTmdb(media, id){
   try{
-    const d = await tm(`${media}/${id}`, { append_to_response:"videos" });
+    const d = await tm(`${media}/${id}`, { append_to_response: media === "tv" ? "videos,credits,content_ratings" : "videos,credits,release_dates" });
     const it = item(d, media), tr = (d.videos?.results || []).find(v=> v.site === "YouTube" && v.type === "Trailer");
-    abrirDialogo({ titulo: it.titulo, classe:"ficha", corpo: `<div class="fx"><div class="fx-top"><div class="fx-capa" style="${it.poster ? `background-image:url('${POSTER(it.poster)}')` : ""}"></div><div class="fx-info"><div class="fx-tags"><span class="fx-tag">${media === "movie" ? "Filme" : "Série"}</span>${it.data ? `<span class="fx-tag">${futuro(it) ? "Estreia " : ""}${new Date(it.data + "T12:00:00").toLocaleDateString('pt-BR')}</span>` : ""}</div><div class="fx-gen">${esc((d.genres || []).map(x=> x.name).join(" · "))}</div><div style="margin-top:10px">${acaoHTML(it)}</div></div></div>
-      <p class="fx-resumo">${esc(d.overview || "Sem resumo no TMDB.")}</p>${tr ? `<a class="btn btn-ghost" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${esc(tr.key)}">Ver trailer</a>` : ""}</div>`, botoes:[{ texto:"Fechar", classe:"btn-primary" }] });
+    const lin = (id_, rot, val)=> `<div id="${id_}"${val ? "" : " hidden"}><dt>${rot}</dt><dd>${val || ""}</dd></div>`;
+    const ano = (it.data || "").slice(0, 4);
+    const est = it.data ? `${futuro(it) ? "Estreia em " : ""}${new Date(it.data + "T12:00:00").toLocaleDateString('pt-BR', { day:"numeric", month:"long", year:"numeric" })}` : "";
+    const corpo = `<div class="fx fx2"><div class="fx-top"><div class="fx-capa" style="${it.poster ? `background-image:url('${POSTER(it.poster)}')` : ""}" role="img" aria-label="Capa de ${esc(it.titulo)}"></div><div class="fx-info">
+      <dl class="fx-ft">${lin("fxTipo", "Tipo", esc([media === "movie" ? "Filme" : "Série", ano].filter(Boolean).join(" · ")))}${lin("fxGen", "Gênero", esc((d.genres || []).map(x=> x.name).join(", ")))}${lin("fxDur", "Duração", "")}${lin("fxSit", "Situação", "")}</dl>
+      <div class="fx-dg-acao">${acaoHTML(it)}</div></div></div>
+      <div class="fx-notas"><div><small>Nota no TMDB</small><b>${d.vote_average ? `★ ${d.vote_average.toFixed(1).replace(".", ",")}` : "Sem nota"}</b></div>${tr ? `<a class="fx-trailer" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${esc(tr.key)}"><small>Trailer</small><b>Ver no YouTube</b></a>` : ""}</div>
+      <h3 class="fx-sec">Sobre</h3><p class="fx-resumo" id="fxResumo">${esc(d.overview || "Sem resumo no TMDB.")}</p><button type="button" class="fx-mais" id="fxLerMais" hidden>Ler mais</button>
+      <dl class="fx-ft fx-sobre">${lin("fxCri", media === "movie" ? "Direção" : "Criação", "")}${lin("fxElenco", "Elenco", "")}${lin("fxEstreia", "Estreia", est)}${lin("fxClassif", "Classificação", "")}${lin("fxIdioma", "Idioma", "")}</dl></div>`;
+    abrirDialogo({ titulo: it.titulo, classe:"ficha", corpo, botoes:[], foco:"fechar", aoAbrir: c=>{ ajustarLerMais(c); preencherDetalhes({ resumo: d.overview }, d, media); if(est){ const e = document.querySelector('#fxEstreia dd'); if(e) e.textContent = est; } } });
   }catch(e){ showToast("Não consegui abrir agora"); }
 }
 let dgT = null;

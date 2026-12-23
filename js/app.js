@@ -299,7 +299,7 @@ function render(){
 }
 
 function cardHTML(s, publico){
-  const prog = (!publico && s.tipo !== "Filme" && (s.temporada || s.episodio)) ? (s.episodio ? `▶ T${s.temporada||1} · E${s.episodio}` : `▶ T${s.temporada}`) : "";
+  const prog = (!publico && s.tipo !== "Filme" && (s.temporada || s.episodio)) ? (s.episodio ? `T${s.temporada||1} · E${s.episodio}` : `T${s.temporada}`) : "";
   const posterStyle = s.imagem
     ? `background:linear-gradient(180deg, rgba(20,21,26,.25) 0%, rgba(20,21,26,.95) 85%), url('${esc(s.imagem)}') center/cover no-repeat; opacity:1`
     : `background:${posterGradient(s.titulo)}; opacity:.16`;
@@ -314,7 +314,7 @@ function cardHTML(s, publico){
     ${!publico && typeof seloNovidade === "function" ? seloNovidade(s) : ""}
     ${publico && cargaKey(s.carga) ? `<span class="carga-pub ${cargaKey(s.carga)}">${cargaEmoji(s.carga)} · ${({ baixa:"bom pra ver cansado", media:"pede alguma atenção", alta:"melhor com energia" })[cargaKey(s.carga)]}</span>` : ""}
     ${publico && s.resumo ? `<div class="resumo">${esc(s.resumo)}</div>` : ""}
-    ${!publico && s.indicadoPor ? `<div class="vibe" style="opacity:.7">💬 indicação de ${esc(s.indicadoPor)}</div>` : ""}
+    ${!publico && s.indicadoPor ? `<div class="vibe" style="opacity:.7">Indicação de ${esc(s.indicadoPor)}</div>` : ""}
     <div class="meta">
       <div class="streams">${(s.streaming||[]).map(x=>`<span>${esc(x)}</span>`).join("")}</div>
       <div style="text-align:right">
@@ -1250,7 +1250,7 @@ function markSrc(el, src){
   f.querySelectorAll('.src').forEach(x=> x.remove());
   const lab = f.querySelector('label'); if(!lab || !src) return;
   const cls = src === "IMDB" ? "src-imdb" : src === "Sugestão" ? "src-sug" : "src-tmdb";
-  if(src === "TMDB") src = "✨ Auto";
+  if(src === "TMDB") src = "Auto";
   lab.insertAdjacentHTML('beforeend', ` <span class="src ${cls}">${src}</span>`);
 }
 function clearSrc(){ document.querySelectorAll('#overlay .src').forEach(x=> x.remove()); document.getElementById('autoBar').style.display = "none"; autoSnapshot = null; }

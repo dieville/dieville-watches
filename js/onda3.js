@@ -100,10 +100,10 @@ function pontuar(s, t){
   return p + Math.random() * 1.2;
 }
 function motivo(s){
-  if(s.status === "Assistindo" && s.episodio) return `▶ Você parou no T${s.temporada || 1} · E${s.episodio}`;
-  if(s.status === "Assistindo") return "▶ Você está assistindo";
+  if(s.status === "Assistindo" && s.episodio) return `Você parou no T${s.temporada || 1} · E${s.episodio}`;
+  if(s.status === "Assistindo") return "Você está assistindo";
   if(s.status === "Em Pausa") return "⏯️ Estava em pausa, dá pra retomar";
-  if(s.indicadoPor) return `💬 Indicação de ${s.indicadoPor}`;
+  if(s.indicadoPor) return `Indicação de ${s.indicadoPor}`;
   return `⭐ ${s.nota ? Number(s.nota).toFixed(1) : "Quero ver"}${(s.streaming || []).find(x=> x !== "Stremio") ? ` · ${s.streaming.find(x=> x !== "Stremio")}` : ""}`;
 }
 function escolhePraMim(){
