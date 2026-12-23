@@ -283,7 +283,8 @@ function render(){
     const abrir = ()=> (typeof abrirFicha === 'function' ? abrirFicha(s, card) : openModal(s, card));
     card.onclick = abrir;
     card.onkeydown = e=>{ if(e.target === card && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); abrir(); } };
-    card.innerHTML = cardHTML(s, false);
+    if(typeof tileHTML === 'function'){ card.className = 'card tile'; card.innerHTML = tileHTML(s); }
+    else card.innerHTML = cardHTML(s, false);
     grid.appendChild(card);
   });
 
