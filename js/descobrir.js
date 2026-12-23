@@ -1,6 +1,6 @@
 /* The Watchlist: aba Descobrir em Novidades (Em breve e Explorar juntos) (23/12/2026)
    Dados do TMDB, região Brasil, sem custo. Busca e filtros iguais aos da Minha lista; fileiras em "Tudo" e grade com filtro. */
-const DG = { atalho:"tudo", q:"", tipo:"movie", ano:"", genero:"", onde:"", cache:{}, gen:null, pag:1 };
+const DG = { atalho:"tudo", q:"", tipo:"todos", ano:"", genero:"", onde:"", cache:{}, gen:null, pag:1 };
 const ATALHOS = [["tudo","Tudo"],["breve","Em breve"],["novos","Novos"],["alta","Em alta"],["notas","Bem avaliados"]];
 const ONDE_BR = [["8","Netflix"],["119","Prime Video"],["337","Disney+"],["1899","Max"],["350","Apple TV+"],["307","Globoplay"],["531","Paramount+"],["283","Crunchyroll"]];
 const POSTER = p=> p ? `https://image.tmdb.org/t/p/w342${p}` : "";
@@ -48,32 +48,43 @@ async function renderTudo(box){
     box.innerHTML = html || `<div class="empty-sm">Não encontrei novidades agora.</div>`;
   }catch(e){ console.error(e); box.innerHTML = `<div class="empty-sm">Não consegui falar com o TMDB agora. Tente de novo em instantes.</div>`; }
 }
+async function buscaMedia(media){
+  const key = media === "movie" ? "primary_release_date" : "first_air_date", p = { sort_by:"popularity.desc", page: DG.pag };
+  if(DG.atalho === "alta" && !DG.ano && !DG.genero && !DG.onde){ const r = await tm(`trending/${media}/week`); return { lista:(r.results || []).map(x=> item(x, media)), total:(r.results || []).length }; }
+  if(DG.atalho === "breve"){ p[`${key}.gte`] = hojeD(); p.sort_by = `${key}.asc`; }
+  if(DG.atalho === "novos"){ p[`${key}.lte`] = hojeD(); p.sort_by = `${key}.desc`; p["vote_count.gte"] = 10; }
+  if(DG.atalho === "notas"){ p.sort_by = "vote_average.desc"; p["vote_count.gte"] = 300; }
+  if(DG.ano){ p[`${key}.gte`] = p[`${key}.gte`] && p[`${key}.gte`] > `${DG.ano}-01-01` ? p[`${key}.gte`] : `${DG.ano}-01-01`; p[`${key}.lte`] = p[`${key}.lte`] && p[`${key}.lte`] < `${DG.ano}-12-31` ? p[`${key}.lte`] : `${DG.ano}-12-31`; }
+  const gen = [DG.genero, DG.tipo === "anime" ? "16" : ""].filter(Boolean).join(","); if(gen) p.with_genres = gen;
+  if(DG.tipo === "anime") p.with_original_language = "ja";
+  if(DG.onde){ p.with_watch_providers = DG.onde; p.with_watch_monetization_types = "flatrate"; }
+  const r = await tm(`discover/${media}`, p); return { lista:(r.results || []).map(x=> item(x, media)), total:r.total_results || 0 };
+}
 async function renderGrade(box){
   box.innerHTML = `<div class="ep-car">Carregando…</div>`;
   try{
     let lista = [], total = 0;
-    const media = DG.tipo === "tv" || DG.tipo === "anime" ? "tv" : "movie";
-    if(DG.q){ const r = await tm('search/multi', { query: DG.q }); lista = (r.results || []).filter(x=> x.media_type === "movie" || x.media_type === "tv").map(x=> item(x)); total = r.total_results || lista.length; }
-    else if(DG.atalho === "alta" && !DG.ano && !DG.genero && !DG.onde){ const r = await tm(`trending/${media}/week`); lista = (r.results || []).map(x=> item(x, media)); total = lista.length; }
+    if(DG.q){ const r = await tm('search/multi', { query: DG.q }); lista = (r.results || []).filter(x=> x.media_type === "movie" || x.media_type === "tv").map(x=> item(x)); total = r.total_results || lista.length;
+      if(DG.tipo === "movie" || DG.tipo === "tv") lista = lista.filter(x=> x.media === DG.tipo); }
     else{
-      const key = media === "movie" ? "primary_release_date" : "first_air_date", p = { sort_by:"popularity.desc", page: DG.pag };
-      if(DG.atalho === "breve"){ p[`${key}.gte`] = hojeD(); p.sort_by = `${key}.asc`; }
-      if(DG.atalho === "novos"){ p[`${key}.lte`] = hojeD(); p.sort_by = `${key}.desc`; p["vote_count.gte"] = 10; }
-      if(DG.atalho === "notas"){ p.sort_by = "vote_average.desc"; p["vote_count.gte"] = 300; }
-      if(DG.ano){ p[`${key}.gte`] = p[`${key}.gte`] && p[`${key}.gte`] > `${DG.ano}-01-01` ? p[`${key}.gte`] : `${DG.ano}-01-01`; p[`${key}.lte`] = p[`${key}.lte`] && p[`${key}.lte`] < `${DG.ano}-12-31` ? p[`${key}.lte`] : `${DG.ano}-12-31`; }
-      const gen = [DG.genero, DG.tipo === "anime" ? "16" : ""].filter(Boolean).join(","); if(gen) p.with_genres = gen;
-      if(DG.tipo === "anime") p.with_original_language = "ja";
-      if(DG.onde){ p.with_watch_providers = DG.onde; p.with_watch_monetization_types = "flatrate"; }
-      const r = await tm(`discover/${media}`, p); lista = (r.results || []).map(x=> item(x, media)); total = r.total_results || lista.length;
+      const medias = DG.tipo === "todos" ? ["movie","tv"] : [DG.tipo === "movie" ? "movie" : "tv"];
+      const rs = await Promise.all(medias.map(buscaMedia));
+      total = rs.reduce((n, r)=> n + r.total, 0);
+      lista = rs.flatMap(r=> r.lista);
+      if(medias.length > 1){
+        if(DG.atalho === "breve") lista.sort((a, b)=> (a.data || "9").localeCompare(b.data || "9"));
+        else if(DG.atalho === "novos") lista.sort((a, b)=> (b.data || "").localeCompare(a.data || ""));
+        else { const a1 = rs[0].lista, b1 = rs[1].lista; lista = []; for(let i = 0; i < Math.max(a1.length, b1.length); i++){ if(a1[i]) lista.push(a1[i]); if(b1[i]) lista.push(b1[i]); } }
+      }
     }
-    box.innerHTML = lista.length ? `<div class="dc-res">${plural(total, "título", "títulos")}</div><div class="dc-grade">${lista.map(capaHTML).join("")}</div>` : `<div class="empty-sm">Nada com esses filtros. Tente tirar um deles.</div>`;
+    const rot = { todos:"filmes e séries", movie:"filmes", tv:"séries", anime:"animes" }[DG.tipo];
+    box.innerHTML = lista.length ? `<div class="dc-res">${plural(total, "título", "títulos")} · ${rot}</div><div class="dc-grade">${lista.map(capaHTML).join("")}</div>` : `<div class="empty-sm">Nada com esses filtros. Tente tirar um deles.</div>`;
   }catch(e){ console.error(e); box.innerHTML = `<div class="empty-sm">Não consegui falar com o TMDB agora.</div>`; }
 }
-const nFiltrosDG = ()=> [DG.tipo !== "movie" && DG.atalho !== "tudo" ? 1 : 0, DG.ano, DG.genero, DG.onde].filter(Boolean).length;
+const nFiltrosDG = ()=> [DG.ano, DG.genero, DG.onde].filter(Boolean).length;
 function ativosDG(){
   const g = DG.gen ? [...DG.gen.movie, ...DG.gen.tv].find(x=> String(x.id) === String(DG.genero)) : null;
   const ch = [];
-  if(DG.atalho !== "tudo" || DG.q) ch.push(["tipo", { movie:"Filmes", tv:"Séries", anime:"Animes" }[DG.tipo]]);
   if(DG.ano) ch.push(["ano", DG.ano]); if(DG.genero && g) ch.push(["genero", g.name]); if(DG.onde) ch.push(["onde", (ONDE_BR.find(x=> x[0] === DG.onde) || [])[1]]);
   return ch.length ? ch.map(([k, t])=> `<button type="button" class="pill active fa-x" data-dgx="${k}" aria-label="Tirar filtro ${esc(t)}">${esc(t)} <span aria-hidden="true">✕</span></button>`).join("") + `<button type="button" class="pill" data-dgx="tudo">Limpar</button>` : "";
 }
@@ -81,10 +92,11 @@ async function renderDescobrir(){
   let sec = document.querySelector('.tab-descobrir');
   if(!sec){ sec = document.createElement('section'); sec.className = 'people-page app-only tab-descobrir'; document.querySelector('.tab-novidades').after(sec);
     sec.innerHTML = `<div class="nv-seg-slot"></div><div class="filter-box dg-box"><div class="search-wrap"><span class="s-ic" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><input class="search" id="dgBusca" type="search" placeholder="Buscar título" aria-label="Buscar título" autocomplete="off"><button type="button" class="fbtn-m fbtn-ic" id="dgFiltros" aria-label="Filtros"><svg class="ic" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span class="fbadge" id="dgN"></span></button></div>
-      <div class="chips-status dg-at" role="group" aria-label="Atalhos">${ATALHOS.map(([k, t])=> `<button class="pill" data-dga="${k}">${t}</button>`).join("")}</div><div class="f-ativos" id="dgAtivos"></div></div><div id="dgCorpo"></div>`;
+      <div class="chips-status dg-at" role="group" aria-label="Atalhos">${ATALHOS.map(([k, t])=> `<button class="pill" data-dga="${k}">${t}</button>`).join("")}</div><div class="dg-tipo" role="radiogroup" aria-label="Tipo"></div><div class="f-ativos" id="dgAtivos"></div></div><div id="dgCorpo"></div>`;
   }
   sec.querySelector('.nv-seg-slot').innerHTML = `<h2 class="nv-tit">Novidades</h2>` + abasNovidades("descobrir");
   sec.querySelectorAll('[data-dga]').forEach(b=> b.classList.toggle('active', b.dataset.dga === DG.atalho && !DG.q));
+  sec.querySelector('.dg-tipo').innerHTML = [["todos","Filmes e séries"],["movie","Filmes"],["tv","Séries"],["anime","Animes"]].map(([k, t])=> `<button type="button" role="radio" aria-checked="${DG.tipo === k}" class="${DG.tipo === k ? "on" : ""}" data-dgt="${k}">${t}</button>`).join("");
   const at = sec.querySelector('#dgAtivos'); at.innerHTML = ativosDG(); at.hidden = !at.innerHTML;
   const n = nFiltrosDG(), bd = sec.querySelector('#dgN'); bd.textContent = n || ""; bd.hidden = !n;
   if(avisos === null) await carregarAvisos();
@@ -92,11 +104,11 @@ async function renderDescobrir(){
   if(DG.atalho === "tudo" && !DG.q && !DG.ano && !DG.genero && !DG.onde) renderTudo(corpo); else renderGrade(corpo);
 }
 async function folhaDG(){
-  const g = await generos(); const lista = DG.tipo === "movie" ? g.movie : g.tv;
+  const g = await generos(); const lista = DG.tipo === "movie" ? g.movie : DG.tipo === "todos" ? [...new Map([...g.movie, ...g.tv].map(x=> [x.name, x])).values()] : g.tv;
   const grp = (t, k, ops)=> `<div class="flabel">${t}</div><div class="fl-ops">${ops.map(([v, r])=> `<button type="button" class="pill ${String(DG[k]) === String(v) ? "active" : ""}" data-dgf="${k}" data-v="${v}">${esc(r)}</button>`).join("")}</div>`;
   const anos = [anoAtual() + 1, anoAtual(), anoAtual() - 1, anoAtual() - 2].map(a=> [String(a), String(a)]);
-  abrirDialogo({ titulo:"Filtros", classe:"dg-folha", corpo: grp("Tipo", "tipo", [["movie","Filmes"],["tv","Séries"],["anime","Animes"]]) + grp("Ano", "ano", [["","Todos"], ...anos]) + grp("Gênero", "genero", [["","Todos"], ...lista.map(x=> [String(x.id), x.name])]) + grp("Onde assistir", "onde", [["","Todos"], ...ONDE_BR]),
-    botoes:[{ texto:"Limpar", classe:"btn-ghost", acao: ()=>{ Object.assign(DG, { tipo:"movie", ano:"", genero:"", onde:"" }); renderDescobrir(); } }, { texto:"Ver resultados", classe:"btn-primary", acao: ()=>{ if(DG.atalho === "tudo") DG.atalho = "novos"; renderDescobrir(); } }],
+  abrirDialogo({ titulo:"Filtros", classe:"dg-folha", corpo: grp("Ano", "ano", [["","Todos"], ...anos]) + grp("Gênero", "genero", [["","Todos"], ...lista.map(x=> [String(x.id), x.name])]) + grp("Onde assistir", "onde", [["","Todos"], ...ONDE_BR]),
+    botoes:[{ texto:"Limpar", classe:"btn-ghost", acao: ()=>{ Object.assign(DG, { ano:"", genero:"", onde:"" }); renderDescobrir(); } }, { texto:"Ver resultados", classe:"btn-primary", acao: ()=>{ if(DG.atalho === "tudo") DG.atalho = "novos"; renderDescobrir(); } }],
     aoAbrir: c=> c.addEventListener('click', e=>{ const b = e.target.closest('[data-dgf]'); if(!b) return; DG[b.dataset.dgf] = b.dataset.v; if(b.dataset.dgf === "tipo") DG.genero = ""; b.parentElement.querySelectorAll('button').forEach(x=> x.classList.toggle('active', x === b)); }) });
 }
 async function adicionarDoTmdb(media, id, btn){
@@ -132,10 +144,11 @@ let dgT = null;
 document.addEventListener('input', e=>{ if(e.target.id !== 'dgBusca') return; clearTimeout(dgT); dgT = setTimeout(()=>{ DG.q = e.target.value.trim(); renderDescobrir(); }, 400); });
 document.addEventListener('click', e=>{
   const t = e.target;
+  const tp = t.closest('[data-dgt]'); if(tp){ DG.tipo = tp.dataset.dgt; DG.genero = ""; renderDescobrir(); return; }
   const a = t.closest('[data-dga]'); if(a){ DG.atalho = a.dataset.dga; DG.q = ""; const b = document.getElementById('dgBusca'); if(b) b.value = ""; renderDescobrir(); return; }
   if(t.closest('#dgFiltros')){ folhaDG(); return; }
-  const x = t.closest('[data-dgx]'); if(x){ const k = x.dataset.dgx; if(k === "tudo") Object.assign(DG, { tipo:"movie", ano:"", genero:"", onde:"", atalho:"tudo", q:"" }); else if(k === "tipo") DG.tipo = "movie"; else DG[k] = ""; renderDescobrir(); return; }
-  const vt = t.closest('[data-dc-at]'); if(vt){ const k = vt.dataset.dcAt; DG.atalho = k === "novos-tv" ? "novos" : k; if(k === "novos-tv") DG.tipo = "tv"; renderDescobrir(); window.scrollTo({ top:0, behavior:"smooth" }); return; }
+  const x = t.closest('[data-dgx]'); if(x){ const k = x.dataset.dgx; if(k === "tudo") Object.assign(DG, { ano:"", genero:"", onde:"", atalho:"tudo", q:"" }); else DG[k] = ""; renderDescobrir(); return; }
+  const vt = t.closest('[data-dc-at]'); if(vt){ const k = vt.dataset.dcAt; DG.atalho = k === "novos-tv" ? "novos" : k; DG.tipo = k === "novos-tv" ? "tv" : k === "novos" ? "movie" : DG.tipo; renderDescobrir(); window.scrollTo({ top:0, behavior:"smooth" }); return; }
   const ad = t.closest('[data-dc-add]'); if(ad){ const [m, i] = ad.dataset.dcAdd.split(":"); adicionarDoTmdb(m, i, ad); return; }
   const av = t.closest('[data-dc-av]'); if(av){ const [m, i] = av.dataset.dcAv.split(":"); avisarDoTmdb(m, i, av); return; }
   const fi = t.closest('[data-dc-ficha]'); if(fi){ const [m, i] = fi.dataset.dcFicha.split(":"); const s = shows.find(x=> x.tmdbId === Number(i) && x.tmdbMedia === m); if(s) abrirFicha(s, fi); else fichaTmdb(m, i); }

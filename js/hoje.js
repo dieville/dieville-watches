@@ -67,6 +67,19 @@ function respostaHTML(e){
     ${lista.length > 1 ? `<button type="button" class="dc-link o" data-hj-outra>↻ Outra para hoje</button>` : ""}
     ${favoritoHTML(e)}</div>`;
 }
+function respostaCompacta(e){
+  const lista = candidatos(e);
+  const rot = `${ENERGIAS.find(x=> x[0] === e.energia)[1]} · ${TEMPOS.find(x=> x[0] === e.tempo)[1].toLowerCase()}`;
+  const fav = shows.filter(s=> s.status === "Concluída" && (s.minhaNota || 0) >= 4 && combina(s, e));
+  const f = fav.length ? fav[new Date().getDate() % fav.length] : null;
+  const ini = lista.length ? hojeIdx % lista.length : 0;
+  const escolha = [...lista.slice(ini), ...lista.slice(0, ini)].slice(0, f ? 5 : 6);
+  const capa = (s, rot2)=> `<button type="button" class="hj-c" data-dc-abrir="${s.id}" aria-label="${esc(s.titulo)}"><i style="${capaDe(s)}">${s.queroMuito ? `<span class="tl-selo">Quero muito</span>` : ""}</i><b>${esc(s.titulo)}</b><small>${rot2}</small></button>`;
+  const meta = s=> [s.tipo || "Série", minutos(s) ? `${minutos(s)} min` : ""].filter(Boolean).join(" · ");
+  return `<div class="hj-bar"><span class="hj-ey">Para hoje</span><span class="hj-bar-t">${rot}</span><button type="button" class="dc-link" data-hj-mudar>Mudar</button></div>
+    ${escolha.length ? `<div class="hj-fila">${escolha.map(s=> capa(s, meta(s))).join("")}${f ? capa(f, "Rever um favorito") : ""}</div>${lista.length > escolha.length ? `<button type="button" class="dc-link o" data-hj-outra>↻ Outras para hoje</button>` : ""}`
+      : `<p class="hj-vazio">Nada em Quero ver combina com isso. Toque em Mudar e tente outro tempo ou energia.</p>`}`;
+}
 function favoritoHTML(e){
   const fav = shows.filter(s=> s.status === "Concluída" && (s.minhaNota || 0) >= 4 && combina(s, e));
   if(!fav.length) return "";
@@ -90,7 +103,7 @@ function renderHoje(){
   document.body.classList.toggle('hoje-on', ativo);
   if(!ativo){ box.innerHTML = ""; return; }
   const e = hojeEstado();
-  box.innerHTML = faixaHTML() + `<div class="hj-grade">${e.pronto ? respostaHTML(e) : perguntaHTML(e)}${continuarHTML()}</div>`;
+  box.innerHTML = faixaHTML() + (e.pronto ? respostaCompacta(e) + continuarHTML() : `<div class="hj-grade">${perguntaHTML(e)}${continuarHTML()}</div>`);
 }
 const _aoRenderHoje = aoRenderCatalogo;
 aoRenderCatalogo = function(list){ _aoRenderHoje(list); renderHoje(); };
@@ -101,7 +114,7 @@ document.addEventListener('click', e=>{
   if(en || tp){ if(en) st.energia = en.dataset.hjEnergia; if(tp) st.tempo = tp.dataset.hjTempo; salvarHoje(st); renderHoje(); box.querySelector(en ? `[data-hj-energia="${st.energia}"]` : `[data-hj-tempo="${st.tempo}"]`)?.focus(); return; }
   if(t.closest('[data-hj-ver]')){ st.pronto = true; hojeIdx = 0; salvarHoje(st); renderHoje(); return; }
   if(t.closest('[data-hj-mudar]')){ st.pronto = false; salvarHoje(st); renderHoje(); return; }
-  if(t.closest('[data-hj-outra]')){ hojeIdx++; renderHoje(); return; }
+  if(t.closest('[data-hj-outra]')){ hojeIdx += 5; renderHoje(); return; }
   if(t.closest('.hj-ind')){ setTab('novidades'); return; }
   const ab = t.closest('[data-dc-abrir]');
   if(ab){ const s = shows.find(x=> x.id === ab.dataset.dcAbrir); if(s) abrirFicha(s, ab); return; }

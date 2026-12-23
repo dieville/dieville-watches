@@ -29,7 +29,7 @@ function renderTopoAmigos(){
   const rotDia = d=>{ const hoje = new Date().toISOString().slice(0, 10), ont = new Date(Date.now() - 864e5).toISOString().slice(0, 10); return d === hoje ? "Hoje" : d === ont ? "Ontem" : "Antes"; };
   let html = "";
   if(ret.length){ const r = ret[0]; html += `<button type="button" class="am-aviso" data-nv-ir-com-voce>${typeof fraseRetorno === "function" ? fraseRetorno(r) : ""}${ret.length > 1 ? ` <small>e mais ${ret.length - 1}</small>` : ""}</button>`; }
-  if(vendo.length) html += `<h3 class="am-h">Vendo agora</h3><div class="am-va">${vendo.slice(0, 10).map(a=> `<div role="button" tabindex="0" class="am-vi" data-nv-ficha="${a.id}" aria-label="${esc((a.nome || "").split(" ")[0])} está vendo ${esc(a.titulo)}"><i style="${capa(a.imagem_url, a.titulo)}"></i><span class="am-rosto">${fotoHTML(a, "am-ft")}</span><small>${esc((a.nome || "").split(" ")[0])}</small></div>`).join("")}</div>`;
+  if(vendo.length) html += `<h3 class="am-h">Vendo agora</h3><div class="am-car"><button type="button" class="am-seta e" data-am-seta="-1" aria-label="Anteriores">‹</button><button type="button" class="am-seta d" data-am-seta="1" aria-label="Próximos">›</button><div class="am-va">${vendo.slice(0, 10).map(a=> `<div role="button" tabindex="0" class="am-vi" data-nv-ficha="${a.id}" aria-label="${esc((a.nome || "").split(" ")[0])} está vendo ${esc(a.titulo)}"><i style="${capa(a.imagem_url, a.titulo)}"></i><span class="am-rosto">${fotoHTML(a, "am-ft")}</span><small>${esc((a.nome || "").split(" ")[0])}</small></div>`).join("")}</div></div>`;
   let diaAnt = "";
   grupos.slice(0, 25).forEach(g=>{
     const rd = rotDia(g.dia); if(rd !== diaAnt){ html += `<h3 class="am-h">${rd}</h3>`; diaAnt = rd; }
@@ -41,8 +41,11 @@ function renderTopoAmigos(){
   });
   if(!html) html = `<div class="empty-sm">Quando seus amigos começarem ou terminarem algo, aparece aqui.</div>`;
   topo.innerHTML = html;
+  const va = topo.querySelector('.am-va'), car = topo.querySelector('.am-car');
+  if(va && car){ const at = ()=>{ car.classList.toggle('tem-mais', va.scrollWidth > va.clientWidth + 4); car.querySelector('.e').disabled = va.scrollLeft < 4; car.querySelector('.d').disabled = va.scrollLeft + va.clientWidth >= va.scrollWidth - 4; }; va.addEventListener('scroll', at, { passive:true }); setTimeout(at, 50); }
 }
 document.addEventListener('click', e=>{
+  const sa = e.target.closest('[data-am-seta]'); if(sa){ const va = sa.parentElement.querySelector('.am-va'); va.scrollBy({ left: Number(sa.dataset.amSeta) * va.clientWidth * .8, behavior:'smooth' }); return; }
   if(e.target.closest('[data-am-add]')){ const g = document.getElementById('amGerenciar'); g.hidden = false; const d = document.getElementById('amAdd'); if(d){ d.open = true; d.scrollIntoView({ behavior:"smooth", block:"start" }); } return; }
   const gb = e.target.closest('[data-am-ger]'); if(gb){ const g = document.getElementById('amGerenciar'); g.hidden = !g.hidden; gb.setAttribute('aria-expanded', !g.hidden); if(!g.hidden) g.scrollIntoView({ behavior:"smooth", block:"start" }); }
 });

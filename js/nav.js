@@ -25,8 +25,8 @@ function destinoAtual(){
   const t = document.body.dataset.tab || "catalogo";
   if(t === "amigos" || t === "novidades" || t === "descobrir") return "amigos";
   if(t === "listas" || t === "pessoas" || t === "perfil") return "perfil";
-  const lista = document.getElementById('queroMuito') || document.getElementById('resultsBar');
-  return lista && lista.getBoundingClientRect().top < window.innerHeight * .35 ? "lista" : "hoje";
+  const lista = document.querySelector('.filter-box');
+  return window.scrollY > 60 && lista && lista.getBoundingClientRect().top < window.innerHeight * .35 ? "lista" : "hoje";
 }
 function marcarNav(){
   const d = destinoAtual();
