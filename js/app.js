@@ -743,6 +743,7 @@ document.getElementById('btnRemoveImg').onclick = ()=>{
 
 let lastFocus = null;
 function openModal(show, origin){
+  document.querySelector('#overlay .modal')?.classList.remove('corrigir'); const _bd = document.getElementById('btnDelete'); if(_bd) _bd.textContent = "Remover";
   lastFocus = origin || document.activeElement;
   pendingTmdb = show?.tmdbId ? { id: show.tmdbId, media: show.tmdbMedia } : null;
   pendingAno = show?.ano ?? null;

@@ -17,7 +17,7 @@ const BUSCA_SERVICO = {
 function linkServico(servico, titulo){
   const base = BUSCA_SERVICO[servico];
   if(!base) return `<span>${esc(servico)}</span>`;
-  return `<a class="svc" href="${base}${encodeURIComponent(titulo)}" target="_blank" rel="noopener" aria-label="Procurar ${esc(titulo)} no ${esc(servico)} (abre em outra aba)">${esc(servico)} ↗</a>`;
+  return `<a class="svc" href="${base}${encodeURIComponent(titulo)}" target="_blank" rel="noopener" aria-label="Procurar ${esc(titulo)} no ${esc(servico)} (abre em outra aba)">${esc(servico)}<svg class="svc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>`;
 }
 
 /* ---------- sua nota ---------- */

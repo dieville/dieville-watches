@@ -9,7 +9,7 @@ async function montarEpisodios(s){
   const fx = document.querySelector('.modal .fx'); if(!fx) return;
   let box = document.getElementById('fxEps');
   if(!box){ box = document.createElement('section'); box.id = 'fxEps'; box.className = 'ep-box'; box.setAttribute('aria-label', 'Episódios'); fx.querySelector('.fx-dados')?.after(box); }
-  ep.s = s; ep.temp = s.temporada || 1; ep.aberto = null;
+  ep.s = s; ep.temp = s.temporada || 1; ep.aberto = null; ep.verVistos = false;
   box.innerHTML = `<div class="ep-car">Carregando episódios…</div>`;
   try{
     const d = await tmdbGet(`tv/${s.tmdbId}`);
@@ -26,10 +26,20 @@ function renderEpisodios(){
   const box = document.getElementById('fxEps'); if(!box || !ep.lista) return;
   const s = shows.find(x=> x.id === ep.s.id) || ep.s;
   if(ep.aberto) return renderEpisodio();
-  const sel = (ep.temporadas || []).length > 1 ? `<label class="sr-only" for="epTemp">Temporada</label><select id="epTemp" class="fx-sel">${ep.temporadas.map(n=> `<option value="${n}" ${n === ep.temp ? "selected" : ""}>Temporada ${n}</option>`).join("")}</select>` : `<span class="ep-t1">Temporada ${ep.temp}</span>`;
-  box.innerHTML = `<div class="ep-top"><h3 class="ep-h">Episódios</h3>${sel}</div>
-    <ol class="ep-lista">${ep.lista.map(e=> { const v = vistoEp(s, ep.temp, e.n); return `<li><button type="button" class="ep-it ${v ? "visto" : ""}" data-ep="${e.n}">
-      <span class="ep-n">${v ? "✓" : e.n}</span><span class="ep-tx"><b>${esc(e.nome || `Episódio ${e.n}`)}</b><small>E${e.n}${e.min ? ` · ${e.min} min` : ""}${v ? " · visto" : ""}</small></span><span aria-hidden="true">›</span></button></li>`; }).join("")}</ol>`;
+  const abas = (ep.temporadas || [ep.temp]).map(n=> `<button type="button" role="tab" aria-selected="${n === ep.temp}" class="${n === ep.temp ? "on" : ""}" data-ep-temp="${n}">Temporada ${n}</button>`).join("");
+  const vistos = ep.lista.filter(e=> vistoEp(s, ep.temp, e.n)).length, total = ep.lista.length;
+  const prox = ep.lista.find(e=> !vistoEp(s, ep.temp, e.n));
+  const esconder = !ep.verVistos && prox ? Math.max(0, ep.lista.indexOf(prox) - 2) : 0;
+  const dataBR = d=> d ? new Date(d + "T12:00").toLocaleDateString("pt-BR", { day:"2-digit", month:"2-digit" }) : "";
+  const linha = e=>{ const v = vistoEp(s, ep.temp, e.n), px = prox && e.n === prox.n;
+    return `<li class="ep-row ${px ? "prx" : ""} ${v ? "visto" : ""}"><span class="ep-num">${e.n}</span>
+      <button type="button" class="ep-tx" data-ep="${e.n}"><b>${esc(e.nome || `Episódio ${e.n}`)}</b><small>${px ? "Próximo · " : ""}${[dataBR(e.data), e.min ? `${e.min} min` : ""].filter(Boolean).join(" · ")}</small>${px && e.resumo ? `<span class="ep-res">${esc(e.resumo)}</span>` : ""}</button>
+      <button type="button" class="ep-ck ${v ? "on" : ""}" data-ep-ck="${e.n}" aria-pressed="${v}" aria-label="${v ? "Desmarcar" : "Marcar"} E${e.n} como visto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></li>`; };
+  box.innerHTML = `<h3 class="fx-sec">Episódios</h3>
+    ${abas.length > 1 || (ep.temporadas || []).length > 1 ? `<div class="ep-abas" role="tablist" aria-label="Temporadas">${abas}</div>` : `<div class="ep-abas"><button type="button" class="on" aria-selected="true">Temporada ${ep.temp}</button></div>`}
+    <div class="ep-prog"><small>${vistos} de ${total} vistos</small><div class="ep-bar"><i style="width:${total ? Math.round(vistos / total * 100) : 0}%"></i></div></div>
+    ${esconder ? `<button type="button" class="fx-mais" data-ep-vervistos>Ver ${plural(esconder, "episódio visto", "episódios vistos")} do começo</button>` : ""}
+    <ol class="ep-lista2">${ep.lista.slice(esconder).map(linha).join("")}</ol>`;
 }
 async function abrirEpisodio(n){
   ep.aberto = n; ep.coms = null; ep.gifs = null; ep.rascunho = { texto:"", spoiler:false, gif:null };
@@ -82,6 +92,14 @@ function lerRascEp(){ const t = document.getElementById('epTxt'), sp = document.
 document.addEventListener('click', async ev=>{
   const box = document.getElementById('fxEps'); if(!box || !box.contains(ev.target)) return;
   const t = ev.target, s = shows.find(x=> x.id === ep.s.id) || ep.s;
+  const tb = t.closest('[data-ep-temp]'); if(tb){ ep.temp = Number(tb.dataset.epTemp); ep.verVistos = false; carregarTemporada(); return; }
+  if(t.closest('[data-ep-vervistos]')){ ep.verVistos = true; renderEpisodios(); return; }
+  const ck = t.closest('[data-ep-ck]');
+  if(ck){ const n = Number(ck.dataset.epCk), v = vistoEp(s, ep.temp, n);
+    const campos = v ? { temporada: ep.temp, episodio: n - 1, ...(s.status === "Concluída" ? { status:"Assistindo" } : {}) } : { temporada: ep.temp, episodio: n, ...(s.status === "Quero assistir" ? { status:"Assistindo" } : {}) };
+    const novo = await salvarCampos(s.id, campos); if(!novo) return;
+    ep.s = novo; showToast(v ? `E${n} desmarcado` : `T${ep.temp} · E${n} marcado como visto`);
+    if(window._fxReabrir) window._fxReabrir(novo); else renderEpisodios(); return; }
   const it = t.closest('[data-ep]'); if(it){ abrirEpisodio(Number(it.dataset.ep)); box.scrollIntoView({ block:"start" }); return; }
   if(t.closest('[data-ep-voltar]')){ ep.aberto = null; renderEpisodios(); return; }
   if(t.closest('[data-ep-vi]')){

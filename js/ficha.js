@@ -9,70 +9,122 @@ function temporadasDe(s){
   try{ const c = JSON.parse(localStorage.getItem('dw-temps') || "{}"); if(c[s.id]) return plural(c[s.id], "temporada", "temporadas"); }catch(e){}
   return "";
 }
+const SITUACAO = { "Returning Series":"Em produção", "In Production":"Em produção", "Planned":"Anunciada", "Ended":"Encerrada", "Canceled":"Cancelada", "Released":"Lançado", "Post Production":"Em finalização" };
+const fxDet = {};
 async function buscarTemporadas(s){
-  if(s.tipo === "Filme" || !s.tmdbId || s.tmdbMedia !== "tv" || temporadasDe(s) || !TMDB_KEY) return;
+  if(!s.tmdbId || !TMDB_KEY) return;
+  const media = s.tmdbMedia || (s.tipo === "Filme" ? "movie" : "tv");
   try{
-    const d = await tmdbGet(`tv/${s.tmdbId}`);
-    if(!d.number_of_seasons) return;
-    const c = JSON.parse(localStorage.getItem('dw-temps') || "{}"); c[s.id] = d.number_of_seasons; localStorage.setItem('dw-temps', JSON.stringify(c));
-    const el = document.getElementById('fxTemps');
-    if(el){ el.hidden = false; el.querySelector('b').textContent = plural(d.number_of_seasons, "temporada", "temporadas"); }
+    const d = fxDet[media + s.tmdbId] || (fxDet[media + s.tmdbId] = await tmdbGet(`${media}/${s.tmdbId}`, { append_to_response: media === "tv" ? "credits,content_ratings" : "credits,release_dates" }));
+    if(fichaAtual?.id !== s.id) return;
+    if(d.number_of_seasons){ const c = JSON.parse(localStorage.getItem('dw-temps') || "{}"); c[s.id] = d.number_of_seasons; localStorage.setItem('dw-temps', JSON.stringify(c)); }
+    preencherDetalhes(s, d, media);
   }catch(e){}
+}
+function preencherDetalhes(s, d, media){
+  const set = (id, v)=>{ const el = document.getElementById(id); if(el && v){ el.hidden = false; el.querySelector('dd').textContent = v; } };
+  set('fxSit', SITUACAO[d.status] || "");
+  if(media === "tv" && d.number_of_seasons) set('fxDur', [plural(d.number_of_seasons, "temporada", "temporadas"), d.number_of_episodes ? plural(d.number_of_episodes, "episódio", "episódios") : "", (d.episode_run_time || [])[0] ? `${d.episode_run_time[0]} min cada` : ""].filter(Boolean).join(" · "));
+  if(media === "movie" && d.runtime) set('fxDur', `${Math.floor(d.runtime / 60) ? Math.floor(d.runtime / 60) + " h " : ""}${d.runtime % 60} min`);
+  if(d.overview && !s.resumo){ const r = document.getElementById('fxResumo'); if(r){ r.textContent = d.overview; r.classList.remove('muted'); } }
+  const nomes = l=> l.slice(0, 3).map(x=> x.name).join(", ") + (l.length > 3 ? ` e mais ${l.length - 3}` : "");
+  const criacao = media === "tv" ? (d.created_by || []) : (d.credits?.crew || []).filter(x=> x.job === "Director");
+  const elenco = (d.credits?.cast || []).slice(0, 6);
+  let classif = "";
+  if(media === "tv") classif = (d.content_ratings?.results || []).find(x=> x.iso_3166_1 === "BR")?.rating || "";
+  else classif = ((d.release_dates?.results || []).find(x=> x.iso_3166_1 === "BR")?.release_dates || []).map(x=> x.certification).find(Boolean) || "";
+  const est = d.first_air_date || d.release_date;
+  const idioma = d.original_language ? (new Intl.DisplayNames(["pt-BR"], { type:"language" }).of(d.original_language) || "") : "";
+  set('fxCri', criacao.length ? nomes(criacao) : "");
+  const cri = document.getElementById('fxCri'); if(cri && media === "movie") cri.querySelector('dt').textContent = "Direção";
+  set('fxElenco', elenco.length ? nomes(elenco) : "");
+  set('fxEstreia', est ? new Date(est + "T12:00").toLocaleDateString("pt-BR", { day:"numeric", month:"long", year:"numeric" }) : "");
+  set('fxClassif', classif ? (/^\d+$/.test(classif) ? `${classif} anos` : classif === "L" ? "Livre" : classif) : "");
+  set('fxIdioma', idioma ? idioma[0].toUpperCase() + idioma.slice(1) : "");
+}
+function paraHojeHTML(s, publico){
+  if(!s.cls) return "";
+  const carga = { baixa:"Leve", media:"Médio", alta:"Pede foco" }[cargaKey(s.carga)] || "";
+  const partes = [tempoDe(s), (s.cls.climas || []).join(", ").toLowerCase()].filter(Boolean).map(esc);
+  return `<p class="fx-hoje">Para o Hoje: ${carga ? `<em>${carga}</em>` : ""}${partes.length ? (carga ? " · " : "") + partes.join(" · ") : ""}</p>
+    ${publico ? "" : `<button type="button" class="cls-link" data-cls-sugerir>${s.cls.origem === "revisada" ? "Sugerir outra classificação" : "Classificação automática · sugerir outra"}</button>`}`;
+}
+function continuarHTML_fx(s){
+  if((s.tipo || "Série") === "Filme" || ["Concluída","Abandonei"].includes(s.status)) return "";
+  const t = s.temporada || 1, e = s.episodio || 0;
+  return `<div class="fx-cont"><b>${e ? `Você parou em T${t} · E${e}` : "Você ainda não começou"}</b><small>Próximo: T${t} · E${e + 1}</small>
+    <div class="fx-cont-a"><button type="button" class="btn btn-primary" id="fxMaisEp">Vi o E${e + 1}</button>${s.tmdbMedia === "tv" && s.tmdbId ? `<button type="button" class="btn btn-ghost" id="fxIrEps">Episódios</button>` : ""}</div></div>`;
 }
 function fichaHTML(s, publico){
   const capa = s.imagem ? `background-image:url('${esc(s.imagem)}')` : `background:${posterGradient(s.titulo)}`;
   const tipo = s.tipo || "Série";
-  const gen = [...generoTokens(s.genero)].map(t=> GENERO_LABEL[t]).join(" · ") || esc(s.genero || "");
-  const prog = (tipo !== "Filme" && (s.temporada || s.episodio)) ? (s.episodio ? `T${s.temporada || 1} · E${s.episodio}` : `T${s.temporada}`) : "";
-  const linha = (rot, val)=> val ? `<div class="fx-row"><span>${rot}</span><b>${val}</b></div>` : "";
-  return `<div class="fx">
+  const gen = [...generoTokens(s.genero)].map(t=> GENERO_LABEL[t]).join(", ") || esc(s.genero || "");
+  const lin = (id, rot, val)=> `<div id="${id}"${val ? "" : " hidden"}><dt>${rot}</dt><dd>${val || ""}</dd></div>`;
+  const dur = tipo === "Filme" ? esc(s.duracao || "") : [temporadasDe(s), esc((s.duracao || "").replace(/\s*·\s*\d+\s+temporadas?/, ""))].filter(Boolean).join(" · ");
+  const temNota = s.nota !== null && s.nota !== undefined && s.nota !== "";
+  const estrelas = [1,2,3,4,5].map(n=> `<button type="button" role="radio" aria-checked="${s.minhaNota === n}" aria-label="${n} de 5: ${NOTA_TXT[n]}" data-minha="${n}" class="${s.minhaNota >= n ? "on" : ""}">★</button>`).join("");
+  return `<div class="fx fx2">
     <div class="fx-top">
       <div class="fx-capa" style="${capa}" role="img" aria-label="Capa de ${esc(s.titulo)}"></div>
       <div class="fx-info">
-        <div class="fx-tags"><span class="fx-tag">${esc(tipo)}</span>${s.ano ? `<span class="fx-tag">${esc(s.ano)}</span>` : ""}${(s.nota !== null && s.nota !== undefined) ? `<span class="fx-tag fx-nota">⭐ ${Number(s.nota).toFixed(1)}</span>` : ""}<span class="fx-tag">${cargaEmoji(s.carga)}</span></div>
-        ${gen ? `<div class="fx-gen">${gen}</div>` : ""}
-        ${s.cls ? "" : (s.vibe ? `<div class="fx-vibe">${esc(s.vibe)}</div>` : "")}
-        ${typeof clsHTML === "function" ? clsHTML(s, publico) : ""}
+        <dl class="fx-ft">
+          ${lin("fxTipo", "Tipo", esc([tipo, s.ano].filter(Boolean).join(" · ")))}
+          ${lin("fxGen", "Gênero", gen)}
+          ${lin("fxDur", "Duração", dur)}
+          ${lin("fxSit", "Situação", tipo !== "Filme" && typeof estaEncerrada === "function" && s.tmdbId && estaEncerrada(s) ? "Encerrada" : "")}
+          ${publico ? "" : lin("fxInd", "Indicação", esc(s.indicadoPor || ""))}
+        </dl>
         ${(s.streaming || []).length ? `<div class="fx-streams">${s.streaming.map(x=> linkServico(x, s.titulo)).join("")}</div>` : ""}
       </div>
     </div>
-    ${s.resumo ? `<p class="fx-resumo">${esc(s.resumo)}</p>` : `<p class="fx-resumo muted">Sem resumo ainda.</p>`}
-    <div class="fx-dados">
-      ${publico ? "" : linha("Onde você parou", prog)}
-      ${linha("Duração", esc((s.duracao || "").replace(/\s*·\s*\d+\s+temporadas?/, "")))}
-      ${tipo !== "Filme" ? `<div class="fx-row" id="fxTemps"${temporadasDe(s) ? "" : " hidden"}><span>Temporadas</span><b>${temporadasDe(s) || ""}</b></div>` : ""}
-      ${publico ? "" : linha("Indicado por", esc(s.indicadoPor || ""))}
+    <div class="fx-notas">
+      <div><small>Nota no TMDB</small><b>${temNota ? `★ ${Number(s.nota).toFixed(1).replace(".", ",")}` : "Sem nota"}</b></div>
+      ${publico ? "" : `<div class="fx-nota-minha"><small id="fxMinhaLab">Sua nota</small><span class="stars-in" role="radiogroup" aria-labelledby="fxMinhaLab">${estrelas}</span></div>`}
     </div>
-    ${publico ? "" : `<div class="fx-row fx-nota-minha"><span>Sua nota</span><span class="stars-in" role="radiogroup" aria-label="Sua nota">${[1,2,3,4,5].map(n=> `<button type="button" role="radio" aria-checked="${s.minhaNota === n}" aria-label="${n} de 5: ${NOTA_TXT[n]}" data-minha="${n}" class="${s.minhaNota >= n ? "on" : ""}">★</button>`).join("")}</span></div>
-    <div id="fxComum"></div>`}
-    ${publico ? "" : `
-    <div class="fx-acoes">
-      <span class="lab" id="fxStLab">Mudar status</span>
-      <div class="chip-group" id="fxStatus" role="radiogroup" aria-labelledby="fxStLab">${STATUS_FICHA.filter(x=> !(tipo === "Filme" && x === "Aguardando Nova Temporada")).map(x=>
-        `<button type="button" class="chip ${s.status === x ? "on" : ""}" role="radio" aria-checked="${s.status === x}" data-st="${esc(x)}">${esc(statusLabel(x))}</button>`).join("")}</div>
-      <div class="fx-linha">
-        ${tipo !== "Filme" ? `<button type="button" class="btn btn-ghost" id="fxMaisEp">+1 episódio</button>` : ""}
-        ${lists.length ? `<label class="sr-only" for="fxLista">Adicionar a uma lista</label><select id="fxLista" class="fx-sel"><option value="">Adicionar a uma lista…</option>${lists.map(l=> `<option value="${l.id}" ${l.showIds.includes(s.id) ? "disabled" : ""}>${esc(l.nome)}${l.showIds.includes(s.id) ? " ✓" : ""}</option>`).join("")}</select>` : ""}
-      </div>
+    ${paraHojeHTML(s, publico)}
+    ${publico ? "" : continuarHTML_fx(s)}
+    <h3 class="fx-sec">Sobre</h3>
+    <p class="fx-resumo ${s.resumo ? "" : "muted"}" id="fxResumo">${s.resumo ? esc(s.resumo) : "Sem resumo ainda."}</p>
+    <button type="button" class="fx-mais" id="fxLerMais" hidden>Ler mais</button>
+    <dl class="fx-ft fx-sobre">${lin("fxCri", "Criação", "")}${lin("fxElenco", "Elenco", "")}${lin("fxEstreia", "Estreia", "")}${lin("fxClassif", "Classificação", "")}${lin("fxIdioma", "Idioma", "")}</dl>
+    ${publico ? "" : `<div id="fxComum"></div>
+    <h3 class="fx-sec" id="fxStLab">Status</h3>
+    <div class="chip-group" id="fxStatus" role="radiogroup" aria-labelledby="fxStLab">${STATUS_FICHA.filter(x=> !(tipo === "Filme" && x === "Aguardando Nova Temporada")).map(x=>
+      `<button type="button" class="chip ${s.status === x ? "on" : ""}" role="radio" aria-checked="${s.status === x}" data-st="${esc(x)}">${esc(statusLabel(x))}</button>`).join("")}</div>`}
+    <div class="fx-dados"></div>
+    ${publico ? "" : `<div class="fx-rod">
+      <button type="button" class="btn btn-ghost" id="fxCorrigir"><svg class="svc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Corrigir dados</button>
+      ${lists.length ? `<label class="sr-only" for="fxLista">Adicionar a uma lista</label><select id="fxLista" class="fx-sel"><option value="">Adicionar a uma lista…</option>${lists.map(l=> `<option value="${l.id}" ${l.showIds.includes(s.id) ? "disabled" : ""}>${esc(l.nome)}${l.showIds.includes(s.id) ? " ✓" : ""}</option>`).join("")}</select>` : ""}
     </div>`}
   </div>`;
+}
+function ajustarLerMais(corpo){
+  const r = corpo.querySelector('#fxResumo'), b = corpo.querySelector('#fxLerMais'); if(!r || !b) return;
+  r.classList.add('corta'); b.hidden = r.scrollHeight <= r.clientHeight + 2;
+  b.onclick = ()=>{ const ab = r.classList.toggle('corta'); b.textContent = ab ? "Ler mais" : "Ler menos"; };
 }
 
 function abrirFicha(s, origem, { publico = false } = {}){
   const atual = publico ? s : (shows.find(x=> x.id === s.id) || s);
   fichaAtual = atual;
-  const botoes = publico ? [{ texto:"Fechar", classe:"btn-primary" }] : [
-    { texto:"✏️ Editar", classe:"btn-ghost", acao: ()=>{ setTimeout(()=> openModal(shows.find(x=> x.id === atual.id) || atual, origem), 30); } },
-    { texto:"Fechar", classe:"btn-primary" }
-  ];
   abrirDialogo({
     titulo: atual.titulo,
     classe: "ficha",
     corpo: fichaHTML(atual, publico),
-    botoes,
+    botoes: [],
     foco: "fechar",
-    aoAbrir: corpo=> { buscarTemporadas(atual); if(!publico) ligarAcoesFicha(corpo, atual, origem); }
+    aoAbrir: corpo=> { ajustarLerMais(corpo); buscarTemporadas(atual); if(!publico) ligarAcoesFicha(corpo, atual, origem); }
   });
+}
+function abrirCorrigir(s, origem){
+  fecharDialogo();
+  setTimeout(()=>{
+    openModal(shows.find(x=> x.id === s.id) || s, origem);
+    const m = document.querySelector('#overlay .modal');
+    if(m) m.classList.add('corrigir');
+    document.getElementById('modalTitle').textContent = "Corrigir dados";
+    
+  }, 30);
 }
 
 async function salvarCampos(id, campos){
@@ -85,7 +137,15 @@ async function salvarCampos(id, campos){
 }
 
 function ligarAcoesFicha(corpo, s, origem){
-  const reabrir = novo=>{ dlg.corpo.innerHTML = fichaHTML(novo, false); ligarAcoesFicha(dlg.corpo, novo, origem); };
+  const reabrir = novo=>{ const y = dlg.ov.querySelector('.modal').scrollTop; const eps = document.getElementById('fxEps'), av = document.getElementById('fxAviso'), cm = document.getElementById('fxComum');
+    dlg.corpo.innerHTML = fichaHTML(novo, false); ajustarLerMais(dlg.corpo); fichaAtual = novo;
+    const d = fxDet[(novo.tmdbMedia || (novo.tipo === "Filme" ? "movie" : "tv")) + novo.tmdbId]; if(d) preencherDetalhes(novo, d, novo.tmdbMedia || "tv");
+    const ancora = dlg.corpo.querySelector('.fx-dados'); if(av) ancora.before(av); if(eps){ ancora.after(eps); if(typeof renderEpisodios === "function"){ ep.s = novo; renderEpisodios(); } }
+    if(cm){ dlg.corpo.querySelector('#fxComum')?.replaceWith(cm); }
+    ligarAcoesFicha(dlg.corpo, novo, origem); dlg.ov.querySelector('.modal').scrollTop = y; };
+  window._fxReabrir = reabrir;
+  corpo.querySelector('#fxCorrigir')?.addEventListener('click', ()=> abrirCorrigir(s, origem));
+  corpo.querySelector('#fxIrEps')?.addEventListener('click', ()=> document.getElementById('fxEps')?.scrollIntoView({ behavior:"smooth", block:"start" }));
   corpo.querySelectorAll('#fxStatus .chip').forEach(c=> c.onclick = async ()=>{
     if(c.dataset.st === s.status) return;
     const antes = s.status;
