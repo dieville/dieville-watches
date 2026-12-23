@@ -1213,3 +1213,19 @@ body.tw-nav-on .topbar #btnAccount{ display:none; }
 @keyframes cinePulse{ from{ transform:scale(1.4); opacity:.2 } to{ transform:scale(1); opacity:1 } }
 @media (prefers-reduced-motion:reduce){ .cine-n.pulse{ animation:none; } .cine-t{ transition:none; } }
 body.tw-nav-on header.hero{ display:none !important; }
+
+/* ---------- Perfil aprovado (23/12) ---------- */
+#perfilPage{ max-width:560px; }
+.pf-av{ position:relative; border:none; padding:0; cursor:pointer; color:var(--text); }
+.pf-av img{ width:100%; height:100%; object-fit:cover; border-radius:50%; }
+.pf-cam{ position:absolute; right:-2px; bottom:-2px; width:26px; height:26px; border-radius:50%; background:var(--amber); color:#231c02; font-size:13px; display:flex; align-items:center; justify-content:center; }
+.pf-grp{ background:#1b1913; border:1px solid var(--line); border-radius:20px; padding:4px; margin-bottom:8px; }
+.pf-grp > button{ display:flex; align-items:center; gap:10px; width:100%; min-height:48px; padding:0 12px; border:none; background:none; color:var(--text); font:500 15px 'Inter',sans-serif; text-align:left; border-radius:14px; cursor:pointer; }
+.pf-grp > button + button{ border-top:1px solid #7e786026; border-radius:0; } .pf-grp > button:hover{ background:#ffffff0d; }
+.pf-grp > button.acct-sw{ justify-content:space-between; }
+.pf-adm{ background:linear-gradient(#2e270b,#1c190d); border-color:#facc1533; }
+.pf-ch{ margin-left:auto; color:var(--text-dim); } .pf-bd{ margin-left:auto; background:var(--amber); color:#231c02; border-radius:9px; font:700 11px/18px 'Inter',sans-serif; padding:0 6px; } .pf-bd + .pf-ch{ margin-left:6px; }
+.pf-sec{ font-size:12px; color:var(--text-dim); text-transform:uppercase; letter-spacing:.06em; margin:14px 6px 6px; }
+#pfSair button{ width:100%; min-height:48px; border:none; background:none; color:#fca5a5; font:600 15px 'Inter',sans-serif; cursor:pointer; }
+.pf-bd[hidden] + .pf-ch{ margin-left:auto; }
+#perfilPage .pf-av{ overflow:visible; } #perfilPage .pf-av img{ display:block; }

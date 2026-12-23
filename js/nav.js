@@ -17,9 +17,9 @@ const navItem = (k, t)=> `<button type="button" class="nv-i" data-nav="${k}">${n
   // Perfil reúne o que estava espalhado no topo: listas e, para o dono, usuários
   const menu = document.getElementById('acctMenu');
   const extra = document.createElement('div');
-  extra.innerHTML = `<button type="button" data-nav-ir="listas">📚 Suas listas</button><button type="button" data-nav-ir="pessoas" id="nvUsuarios" hidden>👥 Usuários e reportes <span class="tab-badge" id="nvPend" style="display:none"></span></button><hr>`;
+  extra.innerHTML = `<span id="nvUsuarios" hidden></span>`;
   menu.insertBefore(extra, menu.querySelector('#btnAvatar'));
-  const rev = document.getElementById('btnRevisarCarga'); if(rev) rev.style.display = "none"; // a classificação agora é única e se muda por sugestão
+  ['btnRevisarCarga','btnEscolheMenu','btnBulkCovers','btnAvatar'].forEach(id=>{ const el = document.getElementById(id); if(el) el.style.display = "none"; }); // a classificação agora é única e se muda por sugestão
 })();
 function destinoAtual(){
   const t = document.body.dataset.tab || "catalogo";
@@ -78,13 +78,47 @@ function abrirPerfil(){
   if(!pg){
     pg = document.createElement('section'); pg.id = 'perfilPage'; pg.className = 'people-page app-only tab-perfil';
     const nome = profile?.nome || currentUser?.user_metadata?.full_name || "";
-    pg.innerHTML = `<div class="pf-top"><span class="pf-av">${typeof fotoHTML === "function" && profile ? fotoHTML(profile, "pf-foto") : esc((nome || "?")[0])}</span><div><h2>${esc(nome || "Perfil")}</h2><div class="pc-sub" id="pfEmail"></div></div></div><div class="pf-menu" id="pfMenu"></div>`;
+    const foto = profile?.avatar_url ? `<img src="${esc(profile.avatar_url)}" alt="">` : esc((nome || "?")[0].toUpperCase());
+    pg.innerHTML = `<div class="pf-top"><button type="button" class="pf-av" id="pfFoto" aria-label="Trocar minha foto">${foto}<span class="pf-cam" aria-hidden="true">✎</span></button>
+        <div><h2>${esc(nome || "Perfil")}</h2><div class="pc-sub" id="pfEmail"></div></div></div>
+      <div class="pf-grp pf-adm" id="pfAdm" hidden><button type="button" data-nav-ir="pessoas">Administração <b class="pf-bd" id="pfAdmB" hidden></b><span class="pf-ch">›</span></button></div>
+      <div class="pf-grp"><button type="button" data-nav-ir="listas">Suas listas<span class="pf-ch">›</span></button></div>
+      <div class="pf-sec">App e feedback</div><div class="pf-grp" id="pfApp"><button type="button" id="pfFeedback">Feedback <b class="pf-bd" id="pfFbB" hidden></b><span class="pf-ch">›</span></button></div>
+      <div class="pf-sec">Privacidade</div><div class="pf-grp" id="pfPriv"></div>
+      <div class="pf-sec">Seus dados</div><div class="pf-grp" id="pfDados"></div>
+      <div id="pfSair"></div>`;
     document.querySelector('.tab-amigos').after(pg);
-    const menu = document.getElementById('acctMenu'), alvo = pg.querySelector('#pfMenu');
     pg.querySelector('#pfEmail').textContent = document.getElementById('acctEmail')?.textContent || currentUser?.email || "";
-    [...menu.children].forEach(el=>{ if(el.id !== 'acctEmail') alvo.appendChild(el); });
+    const mover = (ids, alvo)=> ids.forEach(id=>{ const el = document.getElementById(id); if(el){ el.querySelector('.pf-ch') || el.insertAdjacentHTML('beforeend', (el.classList.contains('acct-sw') || id === 'btnSignOut') ? "" : '<span class="pf-ch">›</span>'); pg.querySelector(alvo).appendChild(el); } });
+    mover(['btnInstalar'], '#pfApp');
+    mover(['btnCompartilhar', 'btnSugestoes', 'btnPrivTeste'], '#pfPriv');
+    mover(['btnExport', 'btnImportTrigger'], '#pfDados');
+    mover(['btnSignOut'], '#pfSair');
+    ['btnExport','btnImportTrigger','btnPrivTeste','btnInstalar'].forEach(id=>{ const el = document.getElementById(id); if(el) el.firstChild.nodeType === 3 && (el.firstChild.textContent = el.firstChild.textContent.replace(/^[^A-Za-zÀ-ú]+/, "")); });
+    pg.querySelector('#pfFoto').onclick = ()=> document.getElementById('fAvatarFile').click();
+    pg.querySelector('#pfFeedback').onclick = ()=> abrirDialogo({ titulo:"Feedback", corpo:`<div class="pf-grp"><button type="button" data-fbx="btnFeedback">Enviar sugestão ou erro<span class="pf-ch">›</span></button><button type="button" data-fbx="btnMeusFeedbacks">Meus feedbacks ${(Number(document.getElementById('fbRespBadge')?.textContent) || 0) && document.getElementById('fbRespBadge').style.display !== "none" ? `<b class="pf-bd">${document.getElementById('fbRespBadge').textContent}</b>` : ""}<span class="pf-ch">›</span></button><button type="button" data-fbx="btnMelhorias">O que melhorou<span class="pf-ch">›</span></button></div>`,
+      aoAbrir: c=> c.addEventListener('click', e=>{ const b = e.target.closest('[data-fbx]'); if(b){ fecharDialogo(); setTimeout(()=> document.getElementById(b.dataset.fbx).click(), 60); } }) });
   }
+  const n = id=>{ const el = document.getElementById(id); return el && el.style.display !== "none" ? Number(el.textContent) || 0 : 0; };
+  const adm = document.getElementById('tabPessoas')?.style.display !== "none";
+  pg.querySelector('#pfAdm').hidden = !adm;
+  const pa = n('pendBadge') + n('repBadge'), fb = n('fbRespBadge');
+  const b1 = pg.querySelector('#pfAdmB'); b1.hidden = !pa; b1.textContent = pa;
+  const b2 = pg.querySelector('#pfFbB'); b2.hidden = !fb; b2.textContent = fb;
   setTab('perfil');
 }
+/* Completar dados que faltam: sai do menu e roda sozinho, no máximo uma vez por dia, só se houver título sem capa ou resumo */
+(function(){
+  const _conf = confirmar;
+  confirmar = async (o)=> window._twAuto ? true : _conf(o);
+  setTimeout(async ()=>{
+    try{
+      const hoje = new Date().toDateString();
+      if(localStorage.getItem('tw-completar') === hoje || !TMDB_KEY || !shows.some(s=> !s.imagem || !s.resumo)) return;
+      localStorage.setItem('tw-completar', hoje);
+      window._twAuto = true; await document.getElementById('btnBulkCovers').onclick(); 
+    }catch(e){} finally{ window._twAuto = false; }
+  }, 8000);
+})();
 document.addEventListener('click', e=>{ if(e.target.closest('[data-nav-ir]')) setTimeout(pintarSeletores, 0); });
 new MutationObserver(()=> setTimeout(pintarSeletores, 0)).observe(document.body, { attributes:true, attributeFilter:["data-tab"] });
