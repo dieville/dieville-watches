@@ -78,11 +78,11 @@ function respostaCompacta(e){
   const fav = shows.filter(s=> s.status === "Concluída" && (s.minhaNota || 0) >= 4 && combina(s, e));
   const f = fav.length ? fav[new Date().getDate() % fav.length] : null;
   const ini = lista.length ? hojeIdx % lista.length : 0;
-  const escolha = [...lista.slice(ini), ...lista.slice(0, ini)].slice(0, f ? 5 : 6);
+  const escolha = [...lista.slice(ini), ...lista.slice(0, ini)].slice(0, 6);
   const capa = (s, rot2)=> `<button type="button" class="hj-c" data-dc-abrir="${s.id}" aria-label="${esc(s.titulo)}"><i style="${capaDe(s)}">${s.queroMuito ? `<span class="tl-selo">Quero muito</span>` : ""}</i><b>${esc(s.titulo)}</b><small>${rot2}</small></button>`;
   const meta = s=> [s.tipo || "Série", minutos(s) ? `${minutos(s)} min` : ""].filter(Boolean).join(" · ");
   return `<section class="hj-cx" aria-label="Para hoje: ${rot}"><div class="hj-bar"><span class="hj-ey">Para hoje</span><span class="hj-bar-t">${rot}</span><button type="button" class="dc-link" data-hj-mudar>Mudar</button></div>
-    ${escolha.length ? `<div class="hj-fila">${escolha.map(s=> capa(s, meta(s))).join("")}${f ? capa(f, "Rever um favorito") : ""}</div>${lista.length > escolha.length ? `<button type="button" class="dc-link o" data-hj-outra>Outras para hoje</button>` : ""}`
+    ${escolha.length ? `<div class="hj-fila">${escolha.map(s=> capa(s, meta(s))).join("")}</div>${lista.length > escolha.length ? `<button type="button" class="dc-link o" data-hj-outra>Outras para hoje</button>` : ""}`
       : `<p class="hj-vazio">Nada em Quero ver combina com isso. Toque em Mudar e tente outro tempo ou energia.</p>`}</section>`;
 }
 function favoritoHTML(e){

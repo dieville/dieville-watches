@@ -28,7 +28,8 @@ function fraseRetorno(r){
 }
 function capa(url, titulo){ return url ? `background-image:url('${esc(url)}')` : `background:${posterGradient(titulo || "")}`; }
 function botoesNovidade(a){
-  const vou = a.title_id && a.tipo !== "lista" ? `<button type="button" class="rxn" data-nv-vou="${a.id}"><svg class="svc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v17l-6-4-6 4z"/></svg> Vou ver</button>` : "";
+  const jaTem = a._vou || (typeof shows !== "undefined" && shows.some(s=> s.titulo === a.titulo));
+  const vou = a.title_id && a.tipo !== "lista" ? (jaTem ? `<span class="rxn ok"><svg class="svc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg> Na sua lista</span>` : `<button type="button" class="rxn" data-nv-vou="${a.id}"><svg class="svc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v17l-6-4-6 4z"/></svg> Vou ver</button>`) : "";
   const abrir = a.tipo === "lista" && a.list_id ? `<a class="rxn" href="${location.pathname}?lista=${a.list_id}">Abrir lista</a>` : "";
   return `<div class="nv-rx">${vou}${abrir}
     <button type="button" class="rxn ${a.eu_curti ? "on" : ""}" data-nv-curtir="${a.id}" aria-pressed="${a.eu_curti}" aria-label="Curtir"><svg class="svc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>${a.curtidas ? ` ${a.curtidas}` : ""}</button>
@@ -211,6 +212,7 @@ function atualizarItem(id, fn){
   const html = itemFeedHTML(a);
   document.querySelectorAll(`.feed-item[data-item="${id}"]`).forEach(el=>{ const aberto = !el.querySelector('.nv-coms').hidden; el.outerHTML = html; if(aberto) abrirComentarios(id); });
   if(document.body.dataset.tab === "catalogo") renderFaixa();
+  if(document.body.dataset.tab === "amigos" && typeof renderTopoAmigos === "function"){ const ab = document.getElementById('coms-' + id); const aberto = ab && !ab.hidden; renderTopoAmigos(); if(aberto) abrirComentarios(id); }
 }
 
 /* ---------- ações (catálogo e aba Amigos) ---------- */
@@ -239,7 +241,7 @@ document.addEventListener('click', async e=>{
   if(com){
     e.stopPropagation();
     const id = com.dataset.nvCom;
-    if(document.body.dataset.tab !== "novidades"){ novFiltro = "tudo"; await setTab('novidades'); setTimeout(()=> abrirComentarios(id, true), 400); return; }
+    if(!["novidades","amigos"].includes(document.body.dataset.tab)){ novFiltro = "tudo"; await setTab('novidades'); setTimeout(()=> abrirComentarios(id, true), 400); return; }
     const box = document.getElementById('coms-' + id);
     if(box && !box.hidden){ box.hidden = true; return; }
     return abrirComentarios(id, true);
@@ -259,7 +261,8 @@ document.addEventListener('click', async e=>{
     const { data, error } = await sb.rpc('vou_ver_atividade', { p_id: vou.dataset.nvVou });
     vou.disabled = false;
     if(error){ showToast("Não consegui adicionar agora"); return; }
-    if(!data?.ok){ showToast(data?.motivo === "ja_tem" ? "Esse título já está no seu catálogo" : "Esse título não está mais disponível"); return; }
+    if(!data?.ok){ if(data?.motivo === "ja_tem") atualizarItem(vou.dataset.nvVou, x=>{ x._vou = true; }); showToast(data?.motivo === "ja_tem" ? "Esse título já está no seu catálogo" : "Esse título não está mais disponível"); return; }
+    atualizarItem(vou.dataset.nvVou, x=>{ x._vou = true; });
     await loadShows(); render();
     showToast("Adicionado ao seu catálogo em Quero ver", { acao:"Desfazer", ms:6000, onAcao: async ()=>{
       await sb.from('titles').delete().eq('id', data.id).eq('user_id', currentUser.id);
