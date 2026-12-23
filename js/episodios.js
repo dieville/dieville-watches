@@ -18,6 +18,10 @@ async function montarEpisodios(s){
   }catch(e){ box.innerHTML = ""; }
 }
 async function carregarTemporada(){
+  ep.coms_n = {};
+  sb.rpc('contagem_comentarios_temporada', { p_tmdb_id: ep.s.tmdbId, p_media: ep.s.tmdbMedia, p_t: ep.temp }).then(({ data })=>{
+    ep.coms_n = Object.fromEntries((data || []).map(r=> [r.episodio, Number(r.total)])); if(!ep.aberto) renderEpisodios();
+  }, ()=>{});
   const d = await tmdbGet(`tv/${ep.s.tmdbId}/season/${ep.temp}`);
   ep.lista = (d.episodes || []).map(x=> ({ n:x.episode_number, nome:x.name, resumo:x.overview, min:x.runtime, img:x.still_path, data:x.air_date }));
   renderEpisodios();
@@ -31,15 +35,22 @@ function renderEpisodios(){
   const prox = ep.lista.find(e=> !vistoEp(s, ep.temp, e.n));
   const esconder = !ep.verVistos && prox ? Math.max(0, ep.lista.indexOf(prox) - 2) : 0;
   const dataBR = d=> d ? new Date(d + "T12:00").toLocaleDateString("pt-BR", { day:"2-digit", month:"2-digit" }) : "";
-  const linha = e=>{ const v = vistoEp(s, ep.temp, e.n), px = prox && e.n === prox.n;
-    return `<li class="ep-row ${px ? "prx" : ""} ${v ? "visto" : ""}"><span class="ep-num">${e.n}</span>
-      <button type="button" class="ep-tx" data-ep="${e.n}"><b>${esc(e.nome || `Episódio ${e.n}`)}</b><small>${px ? "Próximo · " : ""}${[dataBR(e.data), e.min ? `${e.min} min` : ""].filter(Boolean).join(" · ")}</small>${px && e.resumo ? `<span class="ep-res">${esc(e.resumo)}</span>` : ""}</button>
+  const CHV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+  const BAL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>';
+  const linha = e=>{ const v = vistoEp(s, ep.temp, e.n), px = prox && e.n === prox.n, nc = (ep.coms_n || {})[e.n] || 0;
+    const img = e.img ? `background-image:url('${IMG_TMDB}w185${esc(e.img)}')` : `background:${posterGradient(e.nome || String(e.n))}`;
+    return `<li class="ep-r4 ${px ? "prx" : ""} ${v ? "visto" : ""}">
+      <button type="button" class="ep-abre" data-ep="${e.n}" aria-label="Abrir E${e.n}: ${esc(e.nome || "")}${nc ? `, ${plural(nc, "comentário", "comentários")}` : ""}">
+        <span class="ep-th" style="${img}"></span>
+        <span class="ep-t4"><b>E${e.n} · ${esc(e.nome || `Episódio ${e.n}`)}</b><small>${[px ? "Próximo" : dataBR(e.data), e.min ? `${e.min} min` : ""].filter(Boolean).join(" · ")}${nc ? ` · <span class="ep-nc">${BAL}${nc}</span>` : ""}</small></span>
+        <span class="ep-chv">${CHV}</span></button>
+      <span class="ep-sep" aria-hidden="true"></span>
       <button type="button" class="ep-ck ${v ? "on" : ""}" data-ep-ck="${e.n}" aria-pressed="${v}" aria-label="${v ? "Desmarcar" : "Marcar"} E${e.n} como visto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></li>`; };
   box.innerHTML = `<h3 class="fx-sec">Episódios</h3>
     ${abas.length > 1 || (ep.temporadas || []).length > 1 ? `<div class="ep-abas" role="tablist" aria-label="Temporadas">${abas}</div>` : `<div class="ep-abas"><button type="button" class="on" aria-selected="true">Temporada ${ep.temp}</button></div>`}
     <div class="ep-prog"><div class="ep-prog-l"><small>${vistos} de ${total} vistos</small>${vistos < total ? `<button type="button" class="fx-mais" data-ep-todos>Marcar a temporada inteira</button>` : ""}</div><div class="ep-bar"><i style="width:${total ? Math.round(vistos / total * 100) : 0}%"></i></div></div>
     ${esconder ? `<button type="button" class="fx-mais" data-ep-vervistos>Ver ${plural(esconder, "episódio visto", "episódios vistos")} do começo</button>` : ""}
-    <ol class="ep-lista2">${ep.lista.slice(esconder).map(linha).join("")}</ol>`;
+    <ol class="ep-lista4">${ep.lista.slice(esconder).map(linha).join("")}</ol>`;
 }
 async function abrirEpisodio(n){
   ep.aberto = n; ep.coms = null; ep.gifs = null; ep.rascunho = { texto:"", spoiler:false, gif:null };
