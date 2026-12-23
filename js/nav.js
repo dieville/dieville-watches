@@ -50,7 +50,7 @@ document.addEventListener('click', e=>{
     if(filtrosAtivos() || viewingListId){ resetFilters(); viewingListId = null; render(); }
     window.scrollTo({ top:0, behavior:"smooth" });
   }else{
-    const alvo = document.getElementById('queroMuito')?.innerHTML ? document.getElementById('queroMuito') : document.getElementById('resultsBar');
+    const alvo = document.querySelector('.filter-box') || document.getElementById('resultsBar');
     alvo?.scrollIntoView({ behavior:"smooth", block:"start" });
   }
   setTimeout(marcarNav, 450);

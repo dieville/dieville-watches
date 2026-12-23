@@ -1245,3 +1245,26 @@ body.tw-nav-on header.hero{ display:none !important; }
 .am-acoes{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:18px 0 10px; } .am-acoes .btn{ min-height:48px; white-space:nowrap; }
 #amGerenciar > *{ margin-bottom:12px; }
 @media (min-width:1000px){ .am-vi{ width:96px; } .am-rosto{ top:calc(96px * 1.5 - 18px); } }
+
+/* ---------- filtros únicos (23/12) ---------- */
+svg.ic{ width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+.filter-box .s-ic{ display:flex; color:var(--text-dim); }
+#btnFiltros2{ display:none !important; }
+.fbtn-ic{ position:relative; width:44px; height:44px; min-width:44px; padding:0 !important; display:flex; align-items:center; justify-content:center; border-radius:14px; background:#211f17; border:1px solid #7e7860; color:var(--text); }
+.fbadge{ position:absolute; top:-6px; right:-6px; min-width:18px; height:18px; border-radius:9px; background:var(--amber); color:#231c02; font:700 11px/18px 'Inter',sans-serif; padding:0 5px; }
+.fbadge:empty, .fbadge[hidden]{ display:none; }
+#chipsStatus{ display:flex; flex-wrap:nowrap; gap:6px; overflow-x:auto; scrollbar-width:none; margin-top:10px; padding-bottom:2px; }
+#chipsStatus::-webkit-scrollbar{ display:none; }
+#chipsStatus .pill, .f-ativos .pill{ white-space:nowrap; flex:none; min-height:36px; }
+.f-ativos{ display:flex; flex-wrap:nowrap; gap:6px; overflow-x:auto; scrollbar-width:none; margin-top:8px; } .f-ativos[hidden]{ display:none; }
+.f-ord{ } .results .sort-sel{ background:none; border:none; color:var(--amber); font:600 13px 'Inter',sans-serif; padding:0 4px; }
+body.filtros-open .filter-box #chipsStatus, body.filtros-open .filter-box .f-ativos{ display:none !important; }
+.filter-box{ scroll-margin-top:12px; }
+#btnClearFilters{ display:none !important; }
+.results{ display:flex !important; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 12px; }
+.results .sort-wrap{ display:flex; flex-direction:row-reverse; align-items:center; gap:10px; margin-left:auto; }
+.results .cta-ctx{ font-size:12px; padding:6px 10px; }
+.results .sort-sel{ width:auto !important; max-width:220px; }
+.results .sort-wrap{ flex-direction:row; flex-wrap:nowrap; width:auto !important; }
+@media (max-width:699px){ .results .cta-ctx{ order:3; width:100%; } .results{ row-gap:8px; } }
+.results .cta-ctx{ white-space:nowrap; width:auto !important; }

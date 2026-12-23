@@ -6,7 +6,7 @@
 <title>The Watchlist</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css?v=20261223m">
+<link rel="stylesheet" href="css/styles.css?v=20261223n">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0a0906">
 <link rel="apple-touch-icon" href="img/icon-180.png">
@@ -158,19 +158,21 @@
 
 <div class="filter-box app-only tab-cat">
   <div class="search-wrap">
-    <span class="s-ic" aria-hidden="true">🔍</span>
-    <input class="search" id="search" type="search" placeholder="Buscar título, gênero, vibe…" aria-label="Buscar" autocomplete="off">
+    <span class="s-ic" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"  aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
+    <input class="search" id="search" type="search" placeholder="Buscar na sua lista" aria-label="Buscar" autocomplete="off">
     <button class="s-clear" id="btnClearSearch" aria-label="Limpar busca">✕</button>
-    <button type="button" class="fbtn-m" id="btnFiltros" aria-expanded="false" aria-controls="filtroSheet">⚙︎ Mais filtros<span id="filtrosN"></span></button>
+    <button type="button" class="fbtn-m fbtn-ic" id="btnFiltros" aria-expanded="false" aria-controls="filtroSheet" aria-label="Filtros"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span id="filtrosN" class="fbadge"></span></button>
   </div>
-  <div class="chips-status" id="chipsStatus" role="group" aria-label="Tipo">
-    <button class="pill active" data-tipo="all">Todos</button>
-    <button class="pill" data-tipo="Série">Séries</button>
-    <button class="pill" data-tipo="Filme">Filmes</button>
-    <button class="pill" data-tipo="Anime">Animes</button>
-    <button type="button" class="fbtn-m fbtn-pc" id="btnFiltros2" aria-controls="filtroSheet">⚙︎ Mais filtros<span class="filtrosN2"></span></button>
+  <div class="chips-status" id="chipsStatus" role="group" aria-label="Status">
+    <button class="pill active" data-status="all">Todos</button>
+    <button class="pill" data-status="Assistindo">Assistindo</button>
+    <button class="pill" data-status="Quero assistir">Quero ver</button>
+    <button class="pill" data-muito="1">Quero muito</button>
+    <button class="pill" data-status="Em Pausa">Em pausa</button>
+    <button class="pill" data-status="Concluída">Concluídos</button>
   </div>
-  <div class="sheet-head"><b>Mais filtros</b><button type="button" class="linkbtn" id="btnSheetLimpar">Limpar</button></div>
+  <div class="f-ativos" id="fAtivos"></div>
+  <div class="sheet-head"><b>Filtros</b><button type="button" class="linkbtn" id="btnSheetLimpar">Limpar</button></div>
   <div class="frow f-tipo">
     <div class="flabel">Tipo</div>
     <button class="pill active" data-tipo="all">Todos</button>
@@ -194,6 +196,13 @@
   <div class="frow f-onde" id="rowOnde" style="display:none">
     <div class="flabel">Onde assistir</div>
     <div class="genre-chips" id="ondeChips"></div>
+  </div>
+  <div class="frow f-ord">
+    <div class="flabel">Ordenar</div>
+    <button class="pill" data-ord="proximos">Próximos a assistir</button>
+    <button class="pill" data-ord="recentes">Mais recentes</button>
+    <button class="pill" data-ord="az">A a Z</button>
+    <button class="pill" data-ord="nota">Nota</button>
   </div>
   <div class="m-selects">
     <select id="mGenero" aria-label="Gênero"></select>
@@ -488,28 +497,29 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/config.js?v=20261223m"></script>
-<script src="js/data.js?v=20261223m"></script>
-<script src="js/app.js?v=20261223m"></script>
-<script src="js/ui.js?v=20261223m"></script>
-<script src="js/usuarios.js?v=20261223m"></script>
-<script src="js/feedback.js?v=20261223m"></script>
-<script src="js/comunidade.js?v=20261223m"></script>
-<script src="js/ficha.js?v=20261223m"></script>
-<script src="js/amizades.js?v=20261223m"></script>
-<script src="js/novidades.js?v=20261223m"></script>
-<script src="js/onda2.js?v=20261223m"></script>
-<script src="js/onda3.js?v=20261223m"></script>
-<script src="js/titulo-comunidade.js?v=20261223m"></script>
-<script src="js/classificacao.js?v=20261223m"></script>
-<script src="js/privacidade-teste.js?v=20261223m"></script>
-<script src="js/medicao.js?v=20261223m"></script>
-<script src="js/home.js?v=20261223m"></script>
-<script src="js/hoje.js?v=20261223m"></script>
-<script src="js/lista.js?v=20261223m"></script>
-<script src="js/nav.js?v=20261223m"></script>
-<script src="js/episodios.js?v=20261223m"></script>
-<script src="js/cinema.js?v=20261223m"></script>
-<script src="js/amigos-tela.js?v=20261223m"></script>
+<script src="js/config.js?v=20261223n"></script>
+<script src="js/data.js?v=20261223n"></script>
+<script src="js/app.js?v=20261223n"></script>
+<script src="js/ui.js?v=20261223n"></script>
+<script src="js/usuarios.js?v=20261223n"></script>
+<script src="js/feedback.js?v=20261223n"></script>
+<script src="js/comunidade.js?v=20261223n"></script>
+<script src="js/ficha.js?v=20261223n"></script>
+<script src="js/amizades.js?v=20261223n"></script>
+<script src="js/novidades.js?v=20261223n"></script>
+<script src="js/onda2.js?v=20261223n"></script>
+<script src="js/onda3.js?v=20261223n"></script>
+<script src="js/titulo-comunidade.js?v=20261223n"></script>
+<script src="js/classificacao.js?v=20261223n"></script>
+<script src="js/privacidade-teste.js?v=20261223n"></script>
+<script src="js/medicao.js?v=20261223n"></script>
+<script src="js/home.js?v=20261223n"></script>
+<script src="js/hoje.js?v=20261223n"></script>
+<script src="js/lista.js?v=20261223n"></script>
+<script src="js/nav.js?v=20261223n"></script>
+<script src="js/episodios.js?v=20261223n"></script>
+<script src="js/cinema.js?v=20261223n"></script>
+<script src="js/amigos-tela.js?v=20261223n"></script>
+<script src="js/filtros.js?v=20261223n"></script>
 </body>
 </html>

@@ -175,6 +175,7 @@ function applyFilters(){
       if(!list || !list.showIds.includes(s.id)) return false;
     }
     if(filters.status!=="all" && s.status!==filters.status) return false;
+    if(filters.muito && !s.queroMuito) return false;
     if(filters.tipo!=="all" && (s.tipo||"Série")!==filters.tipo) return false;
     if(filters.carga==="baixa" && cargaKey(s.carga)!=="baixa") return false;
     if(filters.carga==="media" && !["baixa","media"].includes(cargaKey(s.carga))) return false;
@@ -340,7 +341,7 @@ function cargaEmoji(c){
 
 /* ---------- filters wiring ---------- */
 function setStatusFilter(v){
-  filters.status = v;
+  filters.status = v; filters.muito = false;
   document.querySelectorAll('.pill[data-status]').forEach(b=>b.classList.toggle('active', b.dataset.status===v));
   document.getElementById('mStatus').value = v;
   render();
@@ -398,7 +399,7 @@ btnAccount.onclick = e=>{ e.stopPropagation(); const o = acctMenu.classList.togg
 document.addEventListener('click', e=>{ if(!acctMenu.contains(e.target)){ acctMenu.classList.remove('open'); btnAccount.setAttribute('aria-expanded', false); } });
 
 function filtrosAtivos(){
-  return filters.status!=="all" || filters.tipo!=="all" || filters.carga!=="all" || filters.genero!=="all" || filters.onde!=="all" || !!filters.search;
+  return !!filters.muito || filters.status!=="all" || filters.tipo!=="all" || filters.carga!=="all" || filters.genero!=="all" || filters.onde!=="all" || !!filters.search;
 }
 function resetFilters(){
   filters = { status:"all", carga:"all", search:"", tipo:"all", genero:"all", onde:"all" };
