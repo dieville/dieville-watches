@@ -1070,3 +1070,14 @@ span.cm-av{display:inline-grid;place-items:center;background:var(--surface,#2629
 .dc-s small{ display:block; color:var(--text-dim); font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 body.onboarding #poucosNota{ display:none !important; }
 .dc-comece .dc-buscar{ color:#1a1205; border-color:var(--amber); }
+
+/* classificação única (23/12) */
+.chip-group[hidden]{ display:none !important; }
+.cls-box{ margin-top:8px; }
+.cls-sel{ font-size:12px; color:var(--text-dim); margin-top:6px; }
+.cls-link{ background:none; border:none; padding:0; min-height:44px; color:var(--amber); font:inherit; font-size:14px; font-weight:600; cursor:pointer; text-align:left; }
+.cls-q{ margin:14px 0 6px; font-weight:600; font-size:14px; }
+.cls-op{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+.cls-op button{ min-height:44px; border-radius:14px; border:1px solid var(--line); background:var(--bg); color:var(--text); font:inherit; font-size:13px; cursor:pointer; padding:4px; }
+.cls-op button.on{ background:var(--amber); color:#14151a; border-color:transparent; font-weight:700; }
+.cls-h{ margin:20px 0 8px; font-size:16px; }

@@ -1,3 +1,4 @@
+let fichaAtual = null;
 /* Dieville Watches: ficha de leitura do título e atalhos de feedback */
 
 const STATUS_FICHA = ["Quero assistir", "Assistindo", "Em Pausa", "Aguardando Nova Temporada", "Concluída", "Abandonei"];
@@ -30,7 +31,8 @@ function fichaHTML(s, publico){
       <div class="fx-info">
         <div class="fx-tags"><span class="fx-tag">${esc(tipo)}</span>${s.ano ? `<span class="fx-tag">${esc(s.ano)}</span>` : ""}${(s.nota !== null && s.nota !== undefined) ? `<span class="fx-tag fx-nota">⭐ ${Number(s.nota).toFixed(1)}</span>` : ""}<span class="fx-tag">${cargaEmoji(s.carga)}</span></div>
         ${gen ? `<div class="fx-gen">${gen}</div>` : ""}
-        ${s.vibe ? `<div class="fx-vibe">${esc(s.vibe)}</div>` : ""}
+        ${s.cls ? "" : (s.vibe ? `<div class="fx-vibe">${esc(s.vibe)}</div>` : "")}
+        ${typeof clsHTML === "function" ? clsHTML(s, publico) : ""}
         ${(s.streaming || []).length ? `<div class="fx-streams">${s.streaming.map(x=> linkServico(x, s.titulo)).join("")}</div>` : ""}
       </div>
     </div>
@@ -58,6 +60,7 @@ function fichaHTML(s, publico){
 
 function abrirFicha(s, origem, { publico = false } = {}){
   const atual = publico ? s : (shows.find(x=> x.id === s.id) || s);
+  fichaAtual = atual;
   const botoes = publico ? [{ texto:"Fechar", classe:"btn-primary" }] : [
     { texto:"✏️ Editar", classe:"btn-ghost", acao: ()=>{ setTimeout(()=> openModal(shows.find(x=> x.id === atual.id) || atual, origem), 30); } },
     { texto:"Fechar", classe:"btn-primary" }

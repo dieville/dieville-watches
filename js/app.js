@@ -91,6 +91,7 @@ async function aplicarClassificacao(lista){
     s.carga = CARGA_POR_SOMA(c.atencao + c.memoria + c.peso);
     s.climas = c.climas || [];
     s.classificacaoOrigem = c.origem;
+    s.cls = c;
   });
 }
 
@@ -951,9 +952,9 @@ document.getElementById('btnSave').onclick = async ()=>{
   const titulo = document.getElementById('fTitulo').value.trim();
   if(!titulo){ showToast("Dê um título antes de salvar"); document.getElementById('fTitulo').focus(); return; }
   if(!document.querySelector('#chipCarga .chip.on')){
-    const g = document.getElementById('chipCarga'); g.classList.add('invalid');
-    showToast("Escolha a carga cognitiva, ela alimenta o filtro de energia");
-    g.querySelector('.chip').focus(); return;
+    const r = classificarAuto(document.getElementById('fGenero')?.value || "", resumoAtual(), document.querySelector('#chipTipo .chip.on')?.dataset.v || "Série", null);
+    const v = CARGA_POR_SOMA(r.atencao + r.memoria + r.peso);
+    document.querySelectorAll('#chipCarga .chip').forEach(c=> c.classList.toggle('on', c.dataset.v === v));
   }
 
   if(!forceDup){
