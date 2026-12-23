@@ -120,7 +120,7 @@ function escolhePraMim(){
         <div class="epm-po" style="${s.imagem ? `background-image:url('${esc(s.imagem)}')` : `background:${posterGradient(s.titulo)}`}"></div>
         <div class="epm-t"><b>${esc(s.titulo)}</b><span class="why">${esc(motivo(s))}</span><small>${cargaEmoji(s.carga)}${s.duracao ? ` · ${esc(s.duracao.replace(/\s*·.*$/, ""))}` : ""} · ${esc(statusLabel(s.status).toLowerCase())}</small>
           <div class="epm-acts"><button type="button" class="btn btn-primary" data-epm-ver="${s.id}">Vou ver esse</button><button type="button" class="btn btn-ghost" data-epm-ficha="${s.id}">Ficha</button></div></div></div>`).join("")
-        + `<button type="button" class="linkbtn epm-mais" data-epm-mais>🔄 Outras 3</button>`
+        + `<button type="button" class="linkbtn epm-mais" data-epm-mais>Outras 3</button>`
       : `<p class="muted">Nada em Quero ver combina com ${nomeE} e ${TEMPO[tempo].txt.toLowerCase()}. Tente outro tempo ou outra energia.</p>`;
     corpo.querySelectorAll('[data-t]').forEach(b=>{ const on = b.dataset.t === tempo; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
     corpo.querySelectorAll('[data-en]').forEach(b=>{ const on = b.dataset.en === energia; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });

@@ -140,7 +140,7 @@ function marcarNovVistas(){
 }
 function marcarRetornoVisto(){
   if(typeof retornoNovo !== "function" || !retornoNovo().length) return;
-  sb.rpc('marcar_retorno_visto'); if(profile) profile.retorno_visto_em = new Date().toISOString();
+  sb.rpc('marcar_retorno_visto').then(r=>{ if(r.error) console.error(r.error); }); if(profile) profile.retorno_visto_em = new Date().toISOString();
   atualizarBadgeAmigos();
 }
 function atualizarNovidadesUI(){

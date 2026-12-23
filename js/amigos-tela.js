@@ -12,8 +12,8 @@ function montarTelaAmigos(){
     const lista = document.getElementById('amigosLista'); if(lista) ger.appendChild(lista.closest('.pcard-box') || lista);
     const sil = document.getElementById('amigosSilenciados'); if(sil) ger.appendChild(sil);
     const acoes = document.createElement('div'); acoes.className = 'am-acoes';
-    acoes.innerHTML = `<button type="button" class="btn btn-ghost" data-am-add>+ Adicionar</button><button type="button" class="btn btn-ghost" data-am-ger aria-expanded="false">Gerenciar</button>`;
-    sec.appendChild(acoes); sec.appendChild(ger);
+    acoes.innerHTML = `<button type="button" class="btn btn-ghost" data-am-add><svg class="svc-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M19 8v6M16 11h6"/></svg>Adicionar amigo</button><button type="button" class="btn btn-ghost" data-am-ger aria-expanded="false"><svg class="svc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Gerenciar</button>`;
+    topo.before(acoes); topo.before(ger);
     sec.querySelector('h2 + p')?.remove();
   }
   renderTopoAmigos();

@@ -175,7 +175,7 @@ async function abrirNovidades(){
   if(retornoVistoAntes === null) retornoVistoAntes = profile?.retorno_visto_em || "";
   renderAbaNovidades();
   if(retornoNovo().length){
-    sb.rpc('marcar_retorno_visto');
+    sb.rpc('marcar_retorno_visto').then(r=>{ if(r.error) console.error(r.error); });
     if(profile) profile.retorno_visto_em = new Date().toISOString();
     atualizarBadgeAmigos(); renderFaixa();
   }

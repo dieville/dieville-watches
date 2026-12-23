@@ -135,3 +135,5 @@ document.addEventListener('keydown', e=>{
   const ab = e.target.closest?.('#hoje [data-dc-abrir][role=button]');
   if(ab && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); const s = shows.find(x=> x.id === ab.dataset.dcAbrir); if(s) abrirFicha(s, ab); }
 });
+// Ao voltar para o catálogo vindo de outra aba (Perfil, Novidades), o Hoje é montado de novo: antes ficava vazio quando o render rodou com outra aba aberta (23/12)
+new MutationObserver(()=>{ if((document.body.dataset.tab || "catalogo") === "catalogo" && !document.getElementById('hoje')?.innerHTML.trim()) renderHoje(); }).observe(document.body, { attributes:true, attributeFilter:["data-tab"] });

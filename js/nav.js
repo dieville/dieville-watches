@@ -123,3 +123,12 @@ function abrirPerfil(){
 })();
 document.addEventListener('click', e=>{ if(e.target.closest('[data-nav-ir]')) setTimeout(()=> pintarSeletores(), 0); });
 new MutationObserver(()=> setTimeout(()=> pintarSeletores(), 0)).observe(document.body, { attributes:true, attributeFilter:["data-tab"] });
+/* Voltar ao Perfil em Suas listas e Administração (23/12) */
+function botaoVoltarPerfil(){
+  const tab = document.body.dataset.tab;
+  const alvo = tab === "listas" ? document.querySelector('.tab-lists') : tab === "pessoas" ? document.querySelector('.tab-people') : null;
+  if(!alvo || alvo.querySelector('.pf-voltar')) return;
+  alvo.insertAdjacentHTML('afterbegin', `<button type="button" class="pf-voltar" data-pf-voltar><svg class="svc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Perfil</button>`);
+}
+new MutationObserver(botaoVoltarPerfil).observe(document.body, { attributes:true, attributeFilter:["data-tab"] });
+document.addEventListener('click', e=>{ if(e.target.closest('[data-pf-voltar]')){ abrirPerfil(); marcarNav(); } });
