@@ -1,7 +1,7 @@
 /* The Watchlist: feedback sobre a plataforma e "O que melhorou" */
 
 let feedbacks = [], filtroFb = "novo", fbVistosAgora = new Set();
-const TIPO_FB = { erro:"🐞 ERRO", ideia:"💡 IDEIA", outro:"💬 OUTRO" };
+const TIPO_FB = { erro:"ERRO", ideia:"IDEIA", outro:"OUTRO" };
 
 function telaAtual(){
   if(document.body.dataset.mode !== "app") return "Lista compartilhada";
@@ -24,15 +24,15 @@ function abrirFeedback({ tipo = "", texto = "" } = {}){
     corpo: `<div class="muted">Só o Dieville lê. Quando virar melhoria, você recebe um retorno.</div>
       <span class="lab" id="fbTipoLab">O que você quer contar?</span>
       <div class="chip-group" id="fbTipo" role="radiogroup" aria-labelledby="fbTipoLab">
-        <button type="button" class="chip" data-v="erro" role="radio">🐞 Encontrei um erro</button>
-        <button type="button" class="chip" data-v="ideia" role="radio">💡 Tenho uma ideia</button>
-        <button type="button" class="chip" data-v="outro" role="radio">💬 Outro</button>
+        <button type="button" class="chip" data-v="erro" role="radio"><svg class="svc-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="8" width="10" height="12" rx="5"/><path d="M12 8V5M4 13h3M17 13h3M5 8l2 2M19 8l-2 2M5 19l2-2M19 19l-2-2"/></svg>Encontrei um erro</button>
+        <button type="button" class="chip" data-v="ideia" role="radio"><svg class="svc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>Tenho uma ideia</button>
+        <button type="button" class="chip" data-v="outro" role="radio"><svg class="svc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Outro</button>
       </div>
       <label class="lab" for="fbTexto">Conte com suas palavras</label>
       <textarea id="fbTexto" maxlength="1000" placeholder="O que aconteceu, ou o que você gostaria que existisse?">${esc(texto)}</textarea>
       <div class="count" id="fbCount">0/1000</div>
       <span class="lab">Imagem da tela (opcional)</span>
-      <label class="attach" id="fbAttach" tabindex="0"><span id="fbAttachTxt">🖼️ Anexar um print</span><input type="file" id="fbImg" accept="image/*" class="sr-only"></label>
+      <label class="attach" id="fbAttach" tabindex="0"><span id="fbAttachTxt"><svg class="svc-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>Anexar um print</span><input type="file" id="fbImg" accept="image/*" class="sr-only"></label>
       <div class="auto">Vamos enviar junto: a tela em que você está (${esc(tela)}) e o tipo de aparelho (${esc(aparelho)}). Isso ajuda a achar erros mais rápido.</div>`,
     botoes: [
       { texto:"Cancelar" },
@@ -161,7 +161,7 @@ function renderFeedbackDono(){
   document.getElementById('fbList').innerHTML = lista.length ? lista.map(f=>{
     const autor = usuarios.find(u=> u.id === f.user_id);
     const kb = f.imagem_bytes ? `${Math.max(1, Math.round(f.imagem_bytes / 1024))} KB` : "";
-    const img = f.imagem_path ? `<div class="acts"><span class="muted">🖼️ 1 imagem${kb ? " · " + kb : ""}</span><button class="btn btn-ghost" data-ver="${f.id}">Ver</button><button class="btn btn-no" data-apagar="${f.id}">Apagar imagem</button></div>` : "";
+    const img = f.imagem_path ? `<div class="acts"><span class="muted">1 imagem${kb ? " · " + kb : ""}</span><button class="btn btn-ghost" data-ver="${f.id}">Ver</button><button class="btn btn-no" data-apagar="${f.id}">Apagar imagem</button></div>` : "";
     const fim = f.situacao === "resolvido"
       ? `<div class="fb-resp"><b>✓ Resolvido em ${dataCurta(f.resolvido_em)}</b>${f.resposta ? `<div>Retorno enviado: "${esc(f.resposta)}"</div>` : `<div class="muted">Sem retorno para a pessoa.</div>`}</div>`
       : `<div class="acts"><span class="muted">${situ(f) === "novo" ? "Novo" : "Recebido"}</span><button class="btn btn-primary" data-resolver="${f.id}">Marcar como resolvido</button></div>`;

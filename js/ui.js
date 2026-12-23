@@ -40,6 +40,7 @@ function abrirDialogo({ titulo, corpo, botoes = [], aoAbrir, aoFechar, classe = 
   dlg.aoFechar = aoFechar || null;
   dlg.titulo.textContent = titulo;
   dlg.corpo.innerHTML = corpo;
+  botoes = botoes.filter(b=> !(b.texto === "Fechar" && !b.acao)); // padrão: o X fecha, sem "Fechar" no rodapé
   dlg.acoes.innerHTML = "";
   dlg.acoes.style.display = botoes.length ? "flex" : "none";
   const wrap = document.createElement('div');

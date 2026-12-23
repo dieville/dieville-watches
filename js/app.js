@@ -718,7 +718,7 @@ let pendingImage = null;
 function setCoverPreview(src, novo){
   const prev = document.getElementById('imgPreview');
   prev.style.backgroundImage = src ? `url('${src}')` : '';
-  prev.textContent = src ? '' : '🖼️';
+  prev.textContent = '';
   prev.classList.toggle('has', !!src);
   document.getElementById('dropTxt').innerHTML = src
     ? `<b>${novo ? "Nova capa carregada ✓" : "Capa atual"}</b>${novo ? "Ela será salva quando você clicar em Salvar." : ""} Para trocar, clique aqui ou arraste outra imagem.`
@@ -1297,7 +1297,7 @@ function aplicarDados(d, soVazios){
   if(!soVazios || !$('fVibe').value.trim()){ if(sug.vibe){ $('fVibe').value = sug.vibe; markSrc($('fVibe'), "Sugestão"); n++; } }
   if(!soVazios){ setChips('chipCarga', [sug.carga]); markSrc($('chipCarga'), "Sugestão"); n++; }
   const bar = $('autoBar');
-  $('autoBarTxt').textContent = n ? `✨ ${plural(n, "campo preenchido", "campos preenchidos")} automaticamente. Confira e salve.` : "Nenhum campo vazio para completar.";
+  $('autoBarTxt').textContent = n ? `${plural(n, "campo preenchido", "campos preenchidos")} automaticamente. Confira e salve.` : "Nenhum campo vazio para completar.";
   bar.style.display = "flex";
 }
 
@@ -1357,7 +1357,7 @@ document.getElementById('btnCompleteTmdb').onclick = async ()=>{
   if(!TMDB_KEY){ box.innerHTML = `<div class="tmdb-note">A busca automática não está configurada (falta a chave TMDB_KEY no arquivo).</div>`; return; }
   const titulo = document.getElementById('fTitulo').value.trim();
   if(!titulo){ box.innerHTML = `<div class="tmdb-note">Preencha o título primeiro.</div>`; return; }
-  box.innerHTML = `<div class="tmdb-note">✨ Buscando…</div>`;
+  box.innerHTML = `<div class="tmdb-note">Buscando…</div>`;
   const tipo = document.querySelector('#chipTipo .chip.on')?.dataset.v || "";
   const fechar = ()=>{ box.classList.remove('show'); box.innerHTML = ""; };
   try{
@@ -1366,7 +1366,7 @@ document.getElementById('btnCompleteTmdb').onclick = async ()=>{
     box.innerHTML = `<div class="tmdb-note" style="display:flex">Qual destes é o título certo?<button type="button" class="linkbtn" style="margin-left:auto">Cancelar</button></div><div class="lookup-res" style="grid-column:1/-1"></div>`;
     box.querySelector('.tmdb-note .linkbtn').onclick = fechar;
     renderResults(box.querySelector('.lookup-res'), res, async item=>{
-      box.innerHTML = `<div class="tmdb-note">✨ Completando…</div>`;
+      box.innerHTML = `<div class="tmdb-note">Completando…</div>`;
       try{
         const d = await tmdbDetails(item);
         fechar();

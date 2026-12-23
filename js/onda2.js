@@ -151,7 +151,7 @@ function abrirCompartilharLista(list){
     titulo: `Compartilhar "${list.nome}"`,
     classe: "compartilhar",
     corpo: `${list.publica ? "" : `<p class="muted" style="margin:0 0 10px">Ao mandar o link, a lista fica pública. Imagem e texto não mudam nada.</p>`}
-      <div class="share-ops"><button type="button" data-sh="share"><i>🔗</i>Link</button><button type="button" data-sh="image"><i>🖼️</i>Imagem</button><button type="button" data-sh="copy"><i>📝</i>Texto</button></div>`,
+      <div class="share-ops"><button type="button" data-sh="share"><i><svg class="svc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></i>Link</button><button type="button" data-sh="image"><i><svg class="svc-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></i>Imagem</button><button type="button" data-sh="copy"><i><svg class="svc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg></i>Texto</button></div>`,
     botoes: [{ texto:"Fechar" }],
     aoAbrir: corpo=> corpo.querySelectorAll('[data-sh]').forEach(b=> b.onclick = async ()=>{ fecharDialogo(); await acaoLista(b.dataset.sh, list.id); })
   });
@@ -197,7 +197,7 @@ document.getElementById('btnRevisarCarga').onclick = ()=>{
     corpo: `<p class="muted" style="margin:0 0 12px">Estes ${plural(difs.length, "título parece", "títulos parecem")} diferentes do que está marcado. Toque para trocar; o que você não mexer continua igual.</p>
       <div class="rv-list">${difs.map(({ s, sug })=> `<div class="rv" data-rv="${s.id}"><b>${esc(s.titulo)}</b><small>${esc(s.duracao || s.tipo || "")}</small>
         <div class="rv-ops">${["baixa","media","alta"].map(k=> `<button type="button" class="chip ${cargaKey(s.carga) === k ? "on" : ""}" data-k="${k}">${cargaEmoji(CARGA_V[k])}${k === sug ? " ✨" : ""}</button>`).join("")}</div></div>`).join("")}</div>
-      <p class="muted small" style="margin:10px 0 0">✨ = sugestão do app</p>`,
+      <p class="muted small" style="margin:10px 0 0">Destacado = sugestão do app</p>`,
     botoes: [{ texto:"Pronto", classe:"btn-primary" }],
     aoAbrir: corpo=> corpo.addEventListener('click', async e=>{
       const b = e.target.closest('[data-k]'); if(!b) return;

@@ -25,7 +25,7 @@ let fichaAtualId = null;
 function pedirNota(s){
   let nota = s.minhaNota || 0;
   abrirDialogo({
-    titulo: `Terminou ${s.titulo} 🎉`,
+    titulo: `Terminou ${s.titulo}`,
     corpo: `<p class="muted" style="margin:0 0 6px">Que nota você dá?${profile?.compartilhar_assistindo !== false ? " Seus amigos veem na novidade." : ""}</p>
       <div class="stars-big" role="radiogroup" aria-label="Sua nota">${[1,2,3,4,5].map(n=> `<button type="button" role="radio" aria-checked="false" aria-label="${n} de 5: ${NOTA_TXT[n]}" data-n="${n}">★</button>`).join("")}</div>
       <div class="stars-lbl" id="starsLbl" aria-live="polite">Toque nas estrelas</div>`,
@@ -149,7 +149,7 @@ function escolhePraMim(){
             if(!novo) return;
             showToast(`Bom filme! ${novo.titulo} está em Assistindo`, { acao:"Desfazer", ms:6000, onAcao: async ()=>{ if(await salvarCampos(s.id, { status: antes })) showToast("Status voltou para " + statusLabel(antes)); } });
             setTimeout(()=>{ if(!dlg.ov.classList.contains('open')) abrirFicha(novo, document.getElementById('btnEscolhe')); }, 500);
-          }else{ fecharDialogo(); abrirFicha(s, document.getElementById('btnEscolhe')); showToast("Bom filme! 🍿"); }
+          }else{ fecharDialogo(); abrirFicha(s, document.getElementById('btnEscolhe')); showToast("Bom filme!"); }
         }
       });
     }
