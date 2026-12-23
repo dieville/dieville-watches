@@ -1304,3 +1304,6 @@ body[data-tab="descobrir"] .tab-cat, body[data-tab="descobrir"] .tab-lists, body
 .dc-ja{ display:block; margin-top:6px; font-size:12px; color:#a7e0bb; min-height:40px; line-height:40px; text-align:center; }
 .dc-res{ font-size:12px; color:var(--text-dim); margin:4px 0 10px; }
 .dg-folha .flabel{ font-weight:600; font-size:13px; margin:12px 0 6px; } .fl-ops{ display:flex; flex-wrap:wrap; gap:6px; }
+/* correções 23/12: botão de filtros visível em toda largura; faixa antiga de novidades sai do Hoje */
+.search-wrap .fbtn-ic{ display:flex !important; }
+body.tw-nav-on #novFaixa{ display:none !important; }
