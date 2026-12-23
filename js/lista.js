@@ -49,3 +49,24 @@ document.addEventListener('keydown', e=>{
   const a = e.target.closest?.('#queroMuito [data-abrir]');
   if(a && e.target === a && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); const s = shows.find(x=> x.id === a.dataset.abrir); if(s) abrirFicha(s, a); }
 });
+
+/* Suas listas na Minha lista (23/12, aprovado): cartões com 4 capas, Nova lista e Ver todas; sem listas, um cartão que explica para que servem */
+function renderSuasListas(){
+  let box = document.getElementById('suasListas');
+  if(!box){ box = document.createElement('section'); box.id = 'suasListas'; box.className = 'sl-box app-only tab-cat'; const ref = document.getElementById('queroMuito') || document.getElementById('resultsBar'); ref.before(box); }
+  const naLista = !document.body.dataset.tab || document.body.dataset.tab === "catalogo";
+  if(!naLista || viewingListId || shows.length < MIN_HOME_ENERGIA){ box.innerHTML = ""; return; }
+  const capa4 = l=> { const ts = l.showIds.map(id=> shows.find(s=> s.id === id)).filter(Boolean).slice(0, 4);
+    return Array.from({ length: 4 }, (_, i)=> ts[i] ? `<i style="${ts[i].imagem ? `background-image:url('${esc(ts[i].imagem)}')` : `background:${posterGradient(ts[i].titulo)}`}"></i>` : `<i></i>`).join(""); };
+  box.innerHTML = `<div class="sl-hd"><h2 class="qm-h">Suas listas</h2>${lists.length ? `<button type="button" class="dc-link" data-nav-ir="listas">Ver todas</button>` : ""}</div>
+    ${lists.length ? `<div class="sl-row">${lists.map(l=> `<button type="button" class="sl-c" data-sl-ver="${l.id}" aria-label="Lista ${esc(l.nome)}, ${plural(l.showIds.length, "título", "títulos")}"><span class="sl-cap">${capa4(l)}</span><b>${esc(l.nome)}</b><small>${plural(l.showIds.length, "título", "títulos")}${l.publica ? " · pública" : ""}</small></button>`).join("")}
+      <button type="button" class="sl-c sl-nova" data-nav-ir="listas"><span class="sl-cap"><span>+ Nova lista</span></span></button></div>`
+    : `<button type="button" class="sl-vz" data-nav-ir="listas"><span class="sl-mais" aria-hidden="true">+</span><span><b>Monte uma lista para indicar</b><small>Junte títulos e mande o link ou uma imagem para alguém.</small></span></button>`}`;
+}
+const _aoRenderListas = aoRenderCatalogo;
+aoRenderCatalogo = function(list){ _aoRenderListas(list); renderSuasListas(); };
+document.addEventListener('click', e=>{
+  const v = e.target.closest('[data-sl-ver]'); if(!v) return;
+  viewingListId = v.dataset.slVer; resetFilters(); setTab('catalogo'); render();
+  document.querySelector('.filter-box')?.scrollIntoView({ behavior:"smooth", block:"start" });
+});

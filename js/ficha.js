@@ -77,7 +77,8 @@ function fichaHTML(s, publico){
         ${(s.streaming || []).length ? `<div class="fx-streams">${s.streaming.map(x=> linkServico(x, s.titulo)).join("")}</div>` : ""}
       </div>
     </div>
-    ${publico ? "" : `<label class="fx-stsel"><span class="sr-only">Status</span><span aria-hidden="true">Status:</span><select id="fxStSel" aria-label="Status">${STATUS_FICHA.filter(x=> !(tipo === "Filme" && x === "Aguardando Nova Temporada")).map(x=> `<option value="${esc(x)}" ${s.status === x ? "selected" : ""}>${esc(statusLabel(x))}</option>`).join("")}</select><svg class="svc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></label>`}
+    ${publico ? "" : `<div class="fx-stl"><label class="fx-stsel"><span class="sr-only">Status</span><span aria-hidden="true">Status:</span><select id="fxStSel" aria-label="Status">${STATUS_FICHA.filter(x=> !(tipo === "Filme" && x === "Aguardando Nova Temporada")).map(x=> `<option value="${esc(x)}" ${s.status === x ? "selected" : ""}>${esc(statusLabel(x))}</option>`).join("")}</select><svg class="svc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></label>${lists.length ? `<span class="fx-lsel2 btn btn-ghost"><svg class="svc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>Lista<select id="fxLista2" aria-label="Adicionar a uma lista"><option value="">Adicionar a uma lista</option>${lists.map(l=> `<option value="${l.id}" ${l.showIds.includes(s.id) ? "disabled" : ""}>${esc(l.nome)}${l.showIds.includes(s.id) ? " (já está)" : ""}</option>`).join("")}</select></span>` : `<button type="button" class="btn btn-ghost fx-lsel2" data-nav-ir="listas" data-fx-fechar><svg class="svc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Lista</button>`}</div>
+    ${(()=>{ const em = lists.filter(l=> l.showIds.includes(s.id)).map(l=> esc(l.nome)); return em.length ? `<p class="fx-em">Está em: ${em.join(", ")}</p>` : ""; })()}`}
     <div class="fx-notas">
       <div><small>Nota no TMDB</small><b>${temNota ? `★ ${Number(s.nota).toFixed(1).replace(".", ",")}` : "Sem nota"}</b></div>
       ${publico ? "" : `<div class="fx-nota-minha"><small id="fxMinhaLab">Sua nota</small><span class="stars-in" role="radiogroup" aria-labelledby="fxMinhaLab">${estrelas}</span></div>`}
@@ -95,7 +96,6 @@ function fichaHTML(s, publico){
     <div class="fx-dados"></div>
     ${publico ? "" : `<div class="fx-rod">
       <button type="button" class="btn btn-ghost" id="fxCorrigir"><svg class="svc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Corrigir dados</button>
-      ${lists.length ? `<span class="fx-lsel btn btn-ghost"><svg class="svc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h11M4 12h11M4 18h7M18 15v6M15 18h6"/></svg>Adicionar a uma lista<svg class="svc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><select id="fxLista" aria-label="Adicionar a uma lista"><option value="">Escolha a lista</option>${lists.map(l=> `<option value="${l.id}" ${l.showIds.includes(s.id) ? "disabled" : ""}>${esc(l.nome)}${l.showIds.includes(s.id) ? " (já está)" : ""}</option>`).join("")}</select></span>` : ""}
     </div>`}
   </div>`;
 }
@@ -170,7 +170,7 @@ function ligarAcoesFicha(corpo, s, origem){
       dlg.corpo.querySelector('#fxMaisEp')?.focus();
     }
   };
-  const sel = corpo.querySelector('#fxLista');
+  const sel = corpo.querySelector('#fxLista2') || corpo.querySelector('#fxLista');
   if(sel) sel.onchange = async ()=>{
     const l = lists.find(x=> x.id === sel.value); if(!l) return;
     l.showIds.push(s.id);
@@ -213,3 +213,4 @@ aoIniciarApp = async function(){
     setTimeout(()=> showToast("Como está sendo usar o app?", { acao:"Contar para o Dieville", onAcao: ()=> abrirFeedback(), ms:9000 }), 2500);
   }catch(e){}
 };
+document.addEventListener('click', e=>{ if(e.target.closest('[data-fx-fechar]')) fecharDialogo(); });

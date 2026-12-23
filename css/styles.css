@@ -1516,3 +1516,22 @@ body.hoje-vazio header.hero, body.hoje-vazio #dirCards, body.hoje-vazio #energia
 .ep-sep{ flex:none; width:1px; align-self:stretch; margin:10px 2px 10px 6px; background:#7e786033; }
 .ep-r4 .ep-ck{ flex:none; }
 .ep-abre:hover .ep-chv, .ep-abre:focus-visible .ep-chv{ color:var(--amber); }
+/* Suas listas e Lista na ficha (23/12, aprovado) */
+.fx-stl{ display:flex; gap:8px; margin-top:16px; } .fx-stl .fx-stsel{ flex:1; margin-top:0; min-width:0; }
+.fx-lsel2{ position:relative; flex:none; display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 14px; width:auto; }
+.fx-lsel2 select{ position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; font-size:16px; }
+.fx-lsel2:focus-within{ outline:2px solid var(--amber); outline-offset:2px; }
+.fx-em{ margin:8px 0 0; font-size:13px; color:var(--text-dim); }
+.sl-box{ padding:0 6vw; margin-top:18px; } .sl-box:empty{ display:none; }
+.sl-hd{ display:flex; align-items:baseline; justify-content:space-between; } .sl-hd .qm-h{ margin:0 0 10px; }
+.sl-row{ display:flex; gap:12px; overflow-x:auto; scrollbar-width:none; padding-bottom:4px; scroll-snap-type:x mandatory; }
+.sl-c{ flex:none; width:112px; background:none; border:none; color:var(--text); text-align:left; padding:0; cursor:pointer; font:inherit; scroll-snap-align:start; }
+.sl-cap{ display:grid; grid-template-columns:1fr 1fr; gap:3px; aspect-ratio:1; border-radius:14px; overflow:hidden; background:#1b1913; }
+.sl-cap i{ display:block; background:#211f17 center/cover; }
+.sl-c b{ display:block; font-size:13px; margin-top:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .sl-c small{ font-size:11px; color:var(--text-dim); }
+.sl-nova .sl-cap{ display:grid; place-items:center; grid-template-columns:1fr; border:1px dashed #7e7860; background:none; font-size:13px; color:#d6d4cc; }
+.sl-vz{ display:flex; align-items:center; gap:12px; width:100%; max-width:560px; background:#1b1913; border:1px solid #7e786040; border-radius:16px; padding:12px 14px; color:var(--text); text-align:left; font:inherit; cursor:pointer; }
+.sl-mais{ flex:none; width:56px; height:56px; border-radius:12px; border:1px dashed #7e7860; display:grid; place-items:center; font-size:22px; }
+.sl-vz b{ display:block; font-size:14px; } .sl-vz small{ display:block; font-size:12px; color:var(--text-dim); }
+@media (min-width:1000px){ .sl-c{ width:140px; } }
+.sl-row{ align-items:flex-start; }
