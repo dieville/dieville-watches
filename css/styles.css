@@ -1229,3 +1229,19 @@ body.tw-nav-on header.hero{ display:none !important; }
 #pfSair button{ width:100%; min-height:48px; border:none; background:none; color:#fca5a5; font:600 15px 'Inter',sans-serif; cursor:pointer; }
 .pf-bd[hidden] + .pf-ch{ margin-left:auto; }
 #perfilPage .pf-av{ overflow:visible; } #perfilPage .pf-av img{ display:block; }
+
+/* ---------- Amigos aprovado (23/12) ---------- */
+.tab-amigos{ max-width:760px; }
+.am-aviso{ display:block; width:100%; text-align:left; margin:10px 0 4px; font:500 14px 'Inter',sans-serif; color:var(--text); background:#1b1913; border:1px solid var(--line); border-radius:16px; padding:12px 14px; cursor:pointer; min-height:48px; }
+.am-h{ font-size:16px; margin:18px 0 8px; }
+.am-va{ display:flex; gap:12px; overflow-x:auto; padding-bottom:6px; scrollbar-width:none; }
+.am-vi{ position:relative; flex:none; width:76px; background:none; border:none; padding:0; color:var(--text); cursor:pointer; text-align:left; }
+.am-vi i{ display:block; aspect-ratio:2/3; border-radius:12px; background-size:cover; background-position:center; }
+.am-rosto{ position:absolute; left:-4px; top:calc(76px * 1.5 - 18px); } .am-vi small{ display:block; font-size:12px; margin-top:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.am-ft, .am-rosto img, .am-av img{ width:28px; height:28px; border-radius:50%; border:2px solid #0a0906; object-fit:cover; display:flex; align-items:center; justify-content:center; background:#3b3520; font-size:12px; font-weight:700; }
+.am-fc{ background:#1b1913; border:1px solid var(--line); border-radius:20px; padding:12px 14px; margin-bottom:10px; }
+.am-fh{ display:flex; gap:10px; align-items:flex-start; } .am-tx{ color:var(--text-dim); font-size:14px; } .am-fh small{ display:block; color:var(--text-dim); font-size:12px; }
+.am-fr{ display:flex; gap:8px; margin:10px 0 6px; flex-wrap:wrap; } .am-po{ width:64px; aspect-ratio:2/3; border-radius:10px; border:none; background-size:cover; background-position:center; cursor:pointer; padding:0; }
+.am-acoes{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:18px 0 10px; } .am-acoes .btn{ min-height:48px; white-space:nowrap; }
+#amGerenciar > *{ margin-bottom:12px; }
+@media (min-width:1000px){ .am-vi{ width:96px; } .am-rosto{ top:calc(96px * 1.5 - 18px); } }

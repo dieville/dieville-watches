@@ -44,7 +44,7 @@ document.addEventListener('click', e=>{
   const k = b.dataset.nav;
   if(k === "mais"){ document.getElementById('btnAdd').click(); return; }
   if(k === "perfil"){ abrirPerfil(); marcarNav(); return; }
-  if(k === "amigos"){ setTab("novidades"); marcarNav(); return; }
+  if(k === "amigos"){ setTab(document.getElementById('tabAmigos')?.style.display !== "none" ? "amigos" : "novidades"); marcarNav(); return; }
   if(document.body.dataset.tab !== "catalogo") setTab("catalogo");
   if(k === "hoje"){
     if(filtrosAtivos() || viewingListId){ resetFilters(); viewingListId = null; render(); }
@@ -63,10 +63,11 @@ marcarNav();
 /* ---------- onda (c): Amigos com Novidades e Amigos lado a lado; Perfil como página ---------- */
 function seletorAmigos(atual){
   if(document.getElementById('tabAmigos')?.style.display === "none") return "";
-  return `<div class="nv-seg" role="tablist" aria-label="Amigos"><button type="button" role="tab" aria-selected="${atual === "novidades"}" class="${atual === "novidades" ? "on" : ""}" data-nav-ir="novidades">Novidades</button><button type="button" role="tab" aria-selected="${atual === "amigos"}" class="${atual === "amigos" ? "on" : ""}" data-nav-ir="amigos">Amigos</button></div>`;
+  const bt = (k, t)=> `<button type="button" role="tab" aria-selected="${atual === k}" class="${atual === k ? "on" : ""}" data-nav-ir="${k}">${t}</button>`;
+  return `<div class="nv-seg" role="tablist" aria-label="Amigos">${bt("amigos", "Amigos")}${bt("novidades", "Novidades")}</div>`;
 }
 function pintarSeletores(){
-  [["novidades", ".tab-novidades"], ["amigos", ".tab-amigos"]].forEach(([k, sel])=>{
+  [["amigos", ".tab-amigos"], ["novidades", ".tab-novidades"]].forEach(([k, sel])=>{
     const sec = document.querySelector(sel); if(!sec) return;
     let slot = sec.querySelector('.nv-seg-slot');
     if(!slot){ slot = document.createElement('div'); slot.className = 'nv-seg-slot'; sec.prepend(slot); }
