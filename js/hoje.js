@@ -35,8 +35,13 @@ function faixaHTML(){
   const bloco = (ico, num, rot, quick)=> `<button type="button" class="hj-bl" data-hj-quick="${quick}"><span class="hj-n">${ico}${num}</span><span class="hj-r">${rot}</span></button>`;
   return `<div class="hj-faixa">
     <div class="hj-mural" aria-hidden="true">${capas.map(s=> `<i style="${capaDe(s)}"></i>`).join("")}</div>
+    <div class="hj-sobre">${avisoAmigos()}</div>
     <div class="hj-blocos">${bloco(ICO.play, n("Assistindo"), "assistindo", "Assistindo")}${bloco(ICO.marca, n("Quero assistir"), "quero ver", "Quero assistir")}${bloco(ICO.cor, muito, "quero muito", "muito")}</div>
   </div>`;
+}
+function avisoAmigos(){
+  const b = document.getElementById('novBadge'), n = b && b.style.display !== "none" ? Number(b.textContent) || 0 : 0;
+  return n ? `<button type="button" class="hj-ind" data-nav="amigos">${n === 1 ? "1 novidade de amigos" : `${n} novidades de amigos`} ›</button>` : "";
 }
 function perguntaHTML(e){
   const op = (lista, chave)=> lista.map(([v, t])=> `<button type="button" role="radio" aria-checked="${e[chave] === v}" class="${e[chave] === v ? "on" : ""}" data-hj-${chave}="${v}">${t}</button>`).join("");
@@ -97,6 +102,7 @@ document.addEventListener('click', e=>{
   if(t.closest('[data-hj-ver]')){ st.pronto = true; hojeIdx = 0; salvarHoje(st); renderHoje(); return; }
   if(t.closest('[data-hj-mudar]')){ st.pronto = false; salvarHoje(st); renderHoje(); return; }
   if(t.closest('[data-hj-outra]')){ hojeIdx++; renderHoje(); return; }
+  if(t.closest('.hj-ind')){ setTab('novidades'); return; }
   const ab = t.closest('[data-dc-abrir]');
   if(ab){ const s = shows.find(x=> x.id === ab.dataset.dcAbrir); if(s) abrirFicha(s, ab); return; }
   const q = t.closest('[data-hj-quick]');

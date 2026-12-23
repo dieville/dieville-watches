@@ -105,7 +105,7 @@ async function montarPrimeiroAcesso(){
   let lista = null;
   try{ const { data } = await sbPublico.from('lists').select('id,nome,show_ids,user_id').eq('publica', true).neq('user_id', currentUser.id).order('created_at', { ascending:false }).limit(1); lista = (data || [])[0]; }catch(e){}
   const amigosTxt = (typeof novFeed !== "undefined" && novFeed.length) ? novFeed.slice(0, 2).map(a=> `${esc((a.nome || "").split(" ")[0])} ${a.tipo === "concluiu" ? "terminou" : "está vendo"} ${esc(a.titulo)}`).join(", ") : "Veja o que eles estão assistindo e guarde com um toque";
-  box.innerHTML = `<div class="fr-oi">Oi${nome ? `, ${esc(nome)}` : ""} 👋</div>
+  box.innerHTML = `<div class="cine" aria-hidden="true"><div class="cine-tela"><span class="cine-n" id="cineN">3</span><span class="cine-t" id="cineT">The Watchlist</span></div><div class="cine-pol"></div></div><div class="fr-oi">Oi${nome ? `, ${esc(nome)}` : ""} 👋</div>
     <p class="fr-p">Aqui você guarda o que quer ver e escolhe pela sua energia do dia: leve quando está cansado, denso quando está com foco.</p>
     <div class="fr-tit">Comece por aqui</div>
     <button type="button" class="fr-path" data-fr="buscar"><span class="e">🔍</span><span><b>Buscar um título</b><small>Digite o nome; capa, resumo e onde assistir vêm sozinhos</small></span></button>

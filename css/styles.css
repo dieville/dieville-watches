@@ -1200,3 +1200,16 @@ body.tw-nav-on .topbar #btnAccount{ display:none; }
 .pf-menu hr{ border:none; border-top:1px solid var(--line); margin:6px 4px; }
 .pf-menu .acct-sec{ font-size:12px; color:var(--text-dim); text-transform:uppercase; letter-spacing:.06em; padding:8px 12px 2px; }
 .pf-menu .acct-sw{ justify-content:space-between; }
+
+/* ---------- aviso de amigos na faixa e sala de cinema no vazio (23/12) ---------- */
+.hj-sobre{ position:absolute; z-index:1; top:12px; left:14px; right:14px; }
+.hj-ind{ min-height:36px; padding:0 14px; border-radius:22px; border:1px solid #ffffff2b; background:#14120c99; backdrop-filter:blur(10px); color:#f3efe2; font:600 13px 'Inter',sans-serif; cursor:pointer; }
+.cine{ position:relative; max-width:420px; margin:0 auto 22px; aspect-ratio:16/10; border-radius:24px; overflow:hidden; background:radial-gradient(ellipse at 50% 0%, #3a2f12, #0a0906 70%); }
+.cine-tela{ position:absolute; left:10%; right:10%; top:12%; height:56%; border-radius:10px; background:linear-gradient(#f5ecd0,#d9cfa8); box-shadow:0 0 40px #fde04766; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+.cine-n{ font:700 72px 'Space Grotesk',sans-serif; color:#2a2410; } .cine-n.pulse{ animation:cinePulse .9s ease-out; }
+.cine-t{ position:absolute; font-family:'Limelight','Space Grotesk',serif; font-size:30px; color:#2a2410; letter-spacing:.06em; opacity:0; transform:translateY(-30px); transition:opacity .8s, transform .8s; }
+.cine-t.on{ opacity:1; transform:none; }
+.cine-pol{ position:absolute; left:0; right:0; bottom:0; height:26%; background:repeating-linear-gradient(90deg,#3b0f12 0 22px,#2a0a0c 22px 26px); border-radius:50% 50% 0 0 / 30% 30% 0 0; }
+@keyframes cinePulse{ from{ transform:scale(1.4); opacity:.2 } to{ transform:scale(1); opacity:1 } }
+@media (prefers-reduced-motion:reduce){ .cine-n.pulse{ animation:none; } .cine-t{ transition:none; } }
+body.tw-nav-on header.hero{ display:none !important; }
