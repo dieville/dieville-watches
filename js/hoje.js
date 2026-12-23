@@ -95,7 +95,7 @@ function continuarHTML(max){
   const cont = typeof titulosContinuar === "function" ? titulosContinuar() : [];
   if(!cont.length) return "";
   return `<div class="hj-sec"><h2 class="hj-h">Continuar ${cont.length > (max || 3) ? `<button type="button" class="dc-link" data-hj-quick="Assistindo">Ver todos (${cont.length})</button>` : ""}</h2><div class="hj-cont">${cont.slice(0, max || 8).map(s=>
-    `<div class="hj-cw">${s.tipo !== "Filme" ? `<button type="button" class="hj-mais1" data-hj-mais1="${s.id}" aria-label="Vi o próximo episódio de ${esc(s.titulo)}: E${(s.episodio || 0) + 1}">+1</button>` : ""}<button type="button" class="hj-c" data-dc-abrir="${s.id}" aria-label="Continuar ${esc(s.titulo)}"><i style="${capaDe(s)}">${typeof seloCapa === "function" ? seloCapa(s) : ""}</i><b>${esc(s.titulo)}</b><small>${s.tipo === "Filme" ? "Filme" : s.episodio ? `T${s.temporada || 1} · E${s.episodio}` : "Onde parou?"}</small></button></div>`).join("")}</div></div>`;
+    `<div class="hj-cw"><button type="button" class="hj-c" data-dc-abrir="${s.id}" aria-label="Continuar ${esc(s.titulo)}"><i style="${capaDe(s)}">${typeof seloCapa === "function" ? seloCapa(s) : ""}</i><b>${esc(s.titulo)}</b><small>${s.tipo === "Filme" ? "Filme" : s.episodio ? `T${s.temporada || 1} · E${s.episodio}` : "Onde parou?"}</small></button></div>`).join("")}</div></div>`;
 }
 function vazioHTML(){
   const n = shows.length, falta = MIN_HOME_ENERGIA - n;
