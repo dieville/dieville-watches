@@ -121,7 +121,7 @@ function itemFeedHTML(a){
   return `<div class="feed-item" data-item="${a.id}">
     <div class="fp" style="${capa(a.imagem_url, a.titulo)}" data-nv-ficha="${a.id}" role="button" tabindex="0" aria-label="Ver ${esc(a.titulo)}"></div>
     <div style="flex:1;min-width:0"><b>${esc(a.nome)}</b> ${fraseNovidade(a)}
-      <div class="when">${tempoAtras(a.created_at)}${a.list_id && a.tipo !== "lista" ? ` · na lista <a href="${location.pathname}?lista=${a.list_id}">${esc(a.list_nome || "")}</a>` : ""}${a.tipo === "comentario" && a.detalhe ? ` · "${esc(a.detalhe)}"` : ""}</div>
+      <div class="when">${tempoAtras(a.created_at)}${a.tipo === "comentario" && a.detalhe ? ` · "${esc(a.detalhe)}"` : ""}</div>
       ${botoesNovidade(a)}
       ${(a.quem_curtiu || []).length ? `<div class="nv-quem">❤️ ${a.quem_curtiu.map(esc).join(", ")}${a.curtidas > a.quem_curtiu.length ? ` e mais ${a.curtidas - a.quem_curtiu.length}` : ""}</div>` : ""}
       <div class="nv-coms" id="coms-${a.id}" hidden></div>
