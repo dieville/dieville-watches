@@ -94,7 +94,7 @@ function fichaHTML(s, publico){
     <div class="fx-dados"></div>
     ${publico ? "" : `<div class="fx-rod">
       <button type="button" class="btn btn-ghost" id="fxCorrigir"><svg class="svc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Corrigir dados</button>
-      ${lists.length ? `<label class="sr-only" for="fxLista">Adicionar a uma lista</label><select id="fxLista" class="fx-sel"><option value="">Adicionar a uma lista…</option>${lists.map(l=> `<option value="${l.id}" ${l.showIds.includes(s.id) ? "disabled" : ""}>${esc(l.nome)}${l.showIds.includes(s.id) ? " ✓" : ""}</option>`).join("")}</select>` : ""}
+      ${lists.length ? `<span class="fx-lsel btn btn-ghost"><svg class="svc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h11M4 12h11M4 18h7M18 15v6M15 18h6"/></svg>Adicionar a uma lista<svg class="svc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><select id="fxLista" aria-label="Adicionar a uma lista"><option value="">Escolha a lista</option>${lists.map(l=> `<option value="${l.id}" ${l.showIds.includes(s.id) ? "disabled" : ""}>${esc(l.nome)}${l.showIds.includes(s.id) ? " (já está)" : ""}</option>`).join("")}</select></span>` : ""}
     </div>`}
   </div>`;
 }

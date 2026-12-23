@@ -1411,3 +1411,14 @@ body.tw-nav-on #novFaixa{ display:none !important; }
 /* Corrigir dados */
 #overlay .modal.corrigir .field:has(#chipCarga), #overlay .modal.corrigir .field:has(#fStatus), #overlay .modal.corrigir .field:has(#fNota), #overlay .modal.corrigir #fieldTemporadaEpisodio{ display:none; }
 #overlay .modal.corrigir .hint-status{ display:none; }
+/* Ficha: respiro e rodapé (23/12, ajuste) */
+.fx2 .fx-sec{ margin:32px 0 10px; }
+.fx2 .fx-notas{ margin-top:20px; } .fx2 .fx-hoje{ margin-top:16px; } .fx2 .fx-cont{ margin-top:16px; }
+.fx2 .fx-comum{ margin-top:20px; } .fx2 #fxAviso{ margin-top:16px; display:block; } .fx2 .ep-box{ margin-top:16px; }
+.fx-rod{ border-top:none; margin-top:32px; padding:0 0 24px; }
+.fx-lsel{ position:relative; display:inline-flex; align-items:center; gap:8px; min-height:44px; }
+.fx-lsel select{ position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; font-size:16px; }
+.fx-lsel:focus-within{ outline:2px solid var(--amber); outline-offset:2px; }
+.ep-prog-l{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.dlg input[type=number]{ width:100%; min-height:44px; background:#211f17; border:1px solid #7e786060; border-radius:12px; padding:0 12px; color:var(--text); font:16px 'Inter',sans-serif; box-sizing:border-box; }
+.modal.dlg{ overflow-x:hidden; }

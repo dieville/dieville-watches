@@ -74,8 +74,8 @@ document.getElementById('continuar').addEventListener('keydown', e=>{ if((e.key 
 function perguntarOndeParou(s){
   abrirDialogo({
     titulo: `Onde você parou em ${s.titulo}?`,
-    corpo: `<div style="display:flex;gap:10px"><label style="flex:1"><span class="lab">Temporada</span><input type="number" min="1" id="opT" value="${s.temporada || 1}" inputmode="numeric"></label>
-      <label style="flex:1"><span class="lab">Episódio</span><input type="number" min="0" id="opE" value="${s.episodio || ""}" inputmode="numeric" placeholder="Ex.: 3"></label></div>`,
+    corpo: `<div style="display:flex;gap:10px"><label style="flex:1;min-width:0"><span class="lab">Temporada</span><input type="number" min="1" id="opT" value="${s.temporada || 1}" inputmode="numeric"></label>
+      <label style="flex:1;min-width:0"><span class="lab">Episódio</span><input type="number" min="0" id="opE" value="${s.episodio || ""}" inputmode="numeric" placeholder="Ex.: 3"></label></div>`,
     botoes: [{ texto:"Agora não" }, { texto:"Salvar", classe:"btn-primary", acao: async ()=>{
       const t = Number(document.getElementById('opT').value) || 1, ep = Number(document.getElementById('opE').value) || null;
       const novo = await salvarCampos(s.id, { temporada: t, episodio: ep });

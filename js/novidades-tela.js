@@ -15,8 +15,10 @@ function avisoLigado(s){
   if(estaEncerrada(s)) return false;
   const a = avisoDe(s);
   if(a) return a.ativo;
-  return s.status === "Aguardando Nova Temporada";
+  return s.status !== "Abandonei";
 }
+// Para a lista "Sem data" de Para você: só quem pediu o aviso ou está aguardando, para não listar a lista inteira
+const avisoNaAgenda = s=> !estaEncerrada(s) && (avisoDe(s) ? avisoDe(s).ativo : s.status === "Aguardando Nova Temporada");
 async function definirAviso(s, ativo){
   const row = { user_id: currentUser.id, tmdb_media: s.tmdbMedia, tmdb_id: s.tmdbId, titulo: s.titulo, imagem_url: s.imagem || null, ativo };
   const { error } = await sb.from('avisos').upsert(row);
@@ -60,7 +62,7 @@ function renderParaVoce(){
     ent.push({ data: t.data, titulo: s.titulo, oque, sub: t.sub, img: s.imagem, attr: `data-pv="${s.id}"` });
   });
   const comNov = new Set(ent.map(e=> e.titulo));
-  shows.filter(s=> s.tmdbMedia === "tv" && avisoLigado(s) && !comNov.has(s.titulo)).forEach(s=> ent.push({ data:null, titulo:s.titulo, oque:"próxima temporada", sub:"Aviso ligado", img:s.imagem, attr:`data-pv="${s.id}"` }));
+  shows.filter(s=> s.tmdbMedia === "tv" && avisoNaAgenda(s) && !comNov.has(s.titulo)).forEach(s=> ent.push({ data:null, titulo:s.titulo, oque:"próxima temporada", sub:"Aviso ligado", img:s.imagem, attr:`data-pv="${s.id}"` }));
   (avisos || []).filter(a=> a.ativo && !shows.some(s=> s.tmdbId === a.tmdb_id && s.tmdbMedia === a.tmdb_media)).forEach(a=> ent.push({ data:a.data_lancamento, titulo:a.titulo || "", oque:"estreia", sub:"Você pediu para avisar", img:a.imagem_url, attr:`data-dc-ficha="${a.tmdb_media}:${a.tmdb_id}"` }));
   const comData = ent.filter(e=> e.data).sort((a, b)=> a.data.localeCompare(b.data));
   const semData = ent.filter(e=> !e.data).sort((a, b)=> a.titulo.localeCompare(b.titulo, 'pt-BR'));
@@ -103,8 +105,8 @@ async function montarAvisoFicha(s){
   if(!box){ box = document.createElement('div'); box.id = 'fxAviso'; fx.querySelector('.fx-dados')?.before(box); }
   if(!(s.id in (montarAvisoFicha.vistos ||= {}))){ montarAvisoFicha.vistos[s.id] = 1; try{ const d = await tmdbGet(`tv/${s.tmdbId}`); marcarEncerrada(s, d.status); }catch(e){} }
   if(estaEncerrada(s)){ box.innerHTML = `<div class="pv-av fim">${SINO}<span><b>Série encerrada</b><small>Não há próxima temporada para avisar.</small></span></div>`; return; }
-  const on = avisoLigado(s), auto = !avisoDe(s) && s.status === "Aguardando Nova Temporada";
-  box.innerHTML = `<button type="button" class="pv-av ${on ? "on" : ""}" role="switch" aria-checked="${on}" data-aviso>${SINO}<span><b>Avisar quando sair</b><small>${on ? (auto ? "Ligado sozinho porque você está aguardando a próxima temporada. Aparece em Novidades quando tiver data e no dia." : "Ligado. Aparece em Novidades quando tiver data e no dia.") : "Desligado. Ligue para saber da próxima temporada."}</small></span><i class="sw ${on ? "on" : ""}" aria-hidden="true"></i></button>`;
+  const on = avisoLigado(s), auto = !avisoDe(s);
+  box.innerHTML = `<button type="button" class="pv-av ${on ? "on" : ""}" role="switch" aria-checked="${on}" data-aviso>${SINO}<span><b>Avisar quando sair</b><small>${on ? (auto ? "Ligado sozinho porque o título está na sua lista. Aparece em Novidades quando tiver data e no dia." : "Ligado. Aparece em Novidades quando tiver data e no dia.") : "Desligado. Ligue para saber da próxima temporada."}</small></span><i class="sw ${on ? "on" : ""}" aria-hidden="true"></i></button>`;
 }
 document.addEventListener('click', async e=>{
   const b = e.target.closest('[data-aviso]'); if(!b || !fichaAtual) return;

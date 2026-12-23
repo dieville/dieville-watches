@@ -37,7 +37,7 @@ function renderEpisodios(){
       <button type="button" class="ep-ck ${v ? "on" : ""}" data-ep-ck="${e.n}" aria-pressed="${v}" aria-label="${v ? "Desmarcar" : "Marcar"} E${e.n} como visto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></li>`; };
   box.innerHTML = `<h3 class="fx-sec">Episódios</h3>
     ${abas.length > 1 || (ep.temporadas || []).length > 1 ? `<div class="ep-abas" role="tablist" aria-label="Temporadas">${abas}</div>` : `<div class="ep-abas"><button type="button" class="on" aria-selected="true">Temporada ${ep.temp}</button></div>`}
-    <div class="ep-prog"><small>${vistos} de ${total} vistos</small><div class="ep-bar"><i style="width:${total ? Math.round(vistos / total * 100) : 0}%"></i></div></div>
+    <div class="ep-prog"><div class="ep-prog-l"><small>${vistos} de ${total} vistos</small>${vistos < total ? `<button type="button" class="fx-mais" data-ep-todos>Marcar a temporada inteira</button>` : ""}</div><div class="ep-bar"><i style="width:${total ? Math.round(vistos / total * 100) : 0}%"></i></div></div>
     ${esconder ? `<button type="button" class="fx-mais" data-ep-vervistos>Ver ${plural(esconder, "episódio visto", "episódios vistos")} do começo</button>` : ""}
     <ol class="ep-lista2">${ep.lista.slice(esconder).map(linha).join("")}</ol>`;
 }
@@ -94,6 +94,9 @@ document.addEventListener('click', async ev=>{
   const t = ev.target, s = shows.find(x=> x.id === ep.s.id) || ep.s;
   const tb = t.closest('[data-ep-temp]'); if(tb){ ep.temp = Number(tb.dataset.epTemp); ep.verVistos = false; carregarTemporada(); return; }
   if(t.closest('[data-ep-vervistos]')){ ep.verVistos = true; renderEpisodios(); return; }
+  if(t.closest('[data-ep-todos]')){ const ult = Math.max(...ep.lista.map(e=> e.n));
+    const novo = await salvarCampos(s.id, { temporada: ep.temp, episodio: ult, ...(s.status === "Quero assistir" ? { status:"Assistindo" } : {}) }); if(!novo) return;
+    ep.s = novo; showToast(`Temporada ${ep.temp} marcada como vista`); if(window._fxReabrir) window._fxReabrir(novo); else renderEpisodios(); return; }
   const ck = t.closest('[data-ep-ck]');
   if(ck){ const n = Number(ck.dataset.epCk), v = vistoEp(s, ep.temp, n);
     const campos = v ? { temporada: ep.temp, episodio: n - 1, ...(s.status === "Concluída" ? { status:"Assistindo" } : {}) } : { temporada: ep.temp, episodio: n, ...(s.status === "Quero assistir" ? { status:"Assistindo" } : {}) };
