@@ -1068,6 +1068,13 @@ document.getElementById('fAvatarFile').addEventListener('change', async e=>{
     const blob = await (await fetch(dataUrl)).blob();
     const { error } = await sb.storage.from('capas').upload(`${currentUser.id}/avatar.jpg`, blob, { contentType:'image/jpeg', upsert:true, cacheControl:'60' });
     if(error) throw error;
+    // a foto do Perfil e a dos amigos leem profiles.avatar_url: grava o endereço novo lá (antes ficava só no botão antigo, escondido)
+    const url = avatarPublicUrl(currentUser.id) + `?t=${Date.now()}`;
+    const { error: e2 } = await sb.rpc('salvar_avatar', { p_url: url });
+    if(e2) throw e2;
+    if(profile) profile.avatar_url = url;
+    const pf = document.getElementById('pfFoto');
+    if(pf){ const im = pf.querySelector('img'); if(im) im.src = url; else pf.insertAdjacentHTML('afterbegin', `<img src="${url}" alt="">`), [...pf.childNodes].forEach(n=>{ if(n.nodeType===3) n.remove(); }); }
     loadAvatar();
     showToast("Foto atualizada");
   }catch(err){ console.error(err); showToast("Não consegui salvar a foto: " + (err.message || "erro")); }

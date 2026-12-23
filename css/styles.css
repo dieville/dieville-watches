@@ -1590,3 +1590,6 @@ body.hoje-vazio header.hero, body.hoje-vazio #dirCards, body.hoje-vazio #energia
 .priv-aviso b{ font:700 17px 'Space Grotesk',sans-serif; } .priv-aviso p{ font-size:14px; color:#d6d4cc; margin:0; }
 .priv-mais{ display:inline-flex; align-items:center; min-height:44px; padding:0; background:none; border:none; color:var(--amber); text-decoration:underline; font:600 13px 'Inter',sans-serif; cursor:pointer; }
 .priv-aviso .priv-btns{ display:flex; gap:8px; } .priv-aviso .priv-btns .b2{ flex:1; min-height:44px; border-radius:22px; }
+/* iPhone: campo com letra menor que 16 px dá zoom na tela ao tocar e corta o modal (23/12) */
+@media (max-width:1024px){ input[type=text], input[type=search], input[type=email], input[type=number], input:not([type]), textarea, select{ font-size:16px !important; } }
+textarea, input[type=text]{ box-sizing:border-box; max-width:100%; }
