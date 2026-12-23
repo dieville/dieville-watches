@@ -20,8 +20,8 @@ function pedidoExpirado(u){
 function grupoDe(u){
   if(u.papel === "dono") return "plataforma";
   if(u.status === "pendente") return (u.ignorado || pedidoExpirado(u)) ? "outros" : "espera";
-  if(u.status === "aprovado" || u.status === "bloqueado") return "plataforma";
-  return "outros"; // recusados
+  if(u.status === "aprovado") return "plataforma";
+  return "outros"; // bloqueados, recusados, ignorados e pedidos expirados
 }
 
 async function loadPeople(){
@@ -67,17 +67,17 @@ function linhaUsuario(u){
       ? `<button class="btn btn-no" data-dec="recusar" data-u="${u.id}">Recusar</button>`
       : (u.ignorado ? "" : `<button class="btn btn-ghost" data-dec="ignorar" data-u="${u.id}">Ignorar</button>`));
   }else if(u.status === "aprovado"){
-    selo = `<span class="st st-ok">COM ACESSO</span>`;
+    selo = u.teste ? `<span class="st st-test">TESTE</span>` : `<span class="st st-ok">ATIVO</span>`;
     meta = `<span class="seen"><span class="dot ${ativ.cls}"></span>${ativ.txt}</span> · ${plural(u.titulos, "título", "títulos")} · desde ${dataCurta(u.aprovado_em || u.created_at)}${como ? " · " + como : ""}`;
     acoes = `<button class="more-btn" data-menu="${u.id}" aria-haspopup="menu" aria-expanded="false" aria-label="Ações para ${esc(u.nome || u.email)}">⋯</button>`;
   }else if(u.status === "bloqueado"){
     selo = `<span class="st st-off">BLOQUEADO</span>`;
     meta = `${esc(u.email)} · dados guardados`;
-    acoes = `<button class="btn btn-ghost" data-dec="desbloquear" data-u="${u.id}">Desbloquear</button>`;
+    acoes = `<button class="btn btn-ghost" data-dec="desbloquear" data-u="${u.id}">Desbloquear</button><button class="btn btn-ghost btn-perigo" data-excluir="${u.id}">Excluir</button>`;
   }else{
     selo = `<span class="st st-no">RECUSADO</span>`;
     meta = `${esc(u.email)} · pediu em ${dataCurta(u.pedido_em || u.created_at)}`;
-    acoes = `<button class="btn btn-ghost" data-dec="aprovar" data-u="${u.id}">Aprovar mesmo assim</button>`;
+    acoes = `<button class="btn btn-ghost" data-dec="aprovar" data-u="${u.id}">Aprovar mesmo assim</button><button class="btn btn-ghost btn-perigo" data-excluir="${u.id}">Excluir</button>`;
   }
   return `<div class="urow" data-row="${u.id}" ${u.status === "bloqueado" ? 'style="opacity:.8"' : ""}>
     ${fotoHTML(u)}
@@ -110,10 +110,11 @@ function renderUsuarios(){
     : filtroUsr === "bloqueados" ? u.status === "bloqueado" : u.status === "recusado");
   const secoes = filtroUsr === "todos"
     ? [["Esperando você", filtrados.filter(u=> grupoDe(u) === "espera").sort((a,b)=> new Date(b.pedido_em || b.created_at) - new Date(a.pedido_em || a.created_at))],
-       ["Na plataforma", filtrados.filter(u=> grupoDe(u) === "plataforma").sort(porAtividade)],
-       ["Recusados e ignorados", filtrados.filter(u=> grupoDe(u) === "outros")]]
+       ["Com acesso", filtrados.filter(u=> grupoDe(u) === "plataforma").sort(porAtividade)],
+       ["Bloqueados e recusados", filtrados.filter(u=> grupoDe(u) === "outros")]]
     : [[null, filtrados.sort(porAtividade)]];
-  const html = secoes.filter(([t, l])=> l.length || t === "Esperando você").map(([t, l])=>
+  const html = secoes.filter(([t, l])=> l.length || t === "Esperando você").map(([t, l])=> t === "Bloqueados e recusados"
+    ? `<details class="usr-det"><summary class="usr-sec"><h3>${t}</h3><span>${l.length} ›</span></summary><div>${l.map(linhaUsuario).join("")}</div></details>` :
     (t ? `<div class="usr-sec"><h3>${t}</h3><span>${l.length}</span></div>` : "") +
     (t === "Esperando você" ? barrasGrupo() : "") +
     (l.length ? `<div>${l.map(linhaUsuario).join("")}</div>` : `<div class="empty-sm">${t === "Esperando você" ? "Ninguém esperando por você agora." : "Ninguém aqui."}</div>`)
@@ -167,7 +168,9 @@ document.getElementById('usrList').addEventListener('click', async e=>{
     const m = document.createElement('div');
     m.className = "umenu"; m.setAttribute('role', 'menu');
     m.innerHTML = (u.listas_publicas ? `<button role="menuitem" data-listas="${u.id}">Ver listas públicas (${u.listas_publicas})</button>` : "")
-      + `<button role="menuitem" class="danger" data-dec="bloquear" data-u="${u.id}">Bloquear acesso</button>`;
+      + `<button role="menuitem" data-teste="${u.id}">${u.teste ? "Desmarcar conta de teste" : "Marcar como conta de teste"}</button>`
+      + `<button role="menuitem" data-dec="bloquear" data-u="${u.id}">Bloquear acesso</button>`
+      + `<button role="menuitem" class="danger" data-excluir="${u.id}"><svg class="svc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Excluir conta e dados</button>`;
     mb.closest('.urow').appendChild(m);
     menuAberto = m;
     m.querySelector('button').focus();
@@ -185,6 +188,11 @@ document.getElementById('usrList').addEventListener('click', async e=>{
     row.appendChild(box);
     return;
   }
+  const tb = e.target.closest('[data-teste]');
+  if(tb){ fecharMenuUsuario(); const u = usuarios.find(x=> x.id === tb.dataset.teste); const { error } = await sb.rpc('marcar_teste', { p_user: tb.dataset.teste, p_on: !u?.teste });
+    if(error){ showToast("Não consegui marcar"); return; } showToast(u?.teste ? "Desmarcada como conta de teste" : "Marcada como conta de teste"); loadPeople(); return; }
+  const ex = e.target.closest('[data-excluir]');
+  if(ex){ fecharMenuUsuario(); const u = usuarios.find(x=> x.id === ex.dataset.excluir); if(u) excluirConta(u); return; }
   const dec = e.target.closest('[data-dec]');
   if(!dec) return;
   fecharMenuUsuario();
@@ -291,9 +299,9 @@ async function cancelarConvite(id, grupo){
 }
 document.getElementById('invList2').addEventListener('click', async e=>{
   const cp = e.target.closest('[data-copy]');
-  if(cp){ const c = convites.find(x=> x.id === cp.dataset.copy); return copiarMensagem(textoConvite(linkConvite(c))); }
+  if(cp){ const c = convites.find(x=> x.id === cp.dataset.copy); return copiarMensagem(textoConvite(linkConvite(c), c.nome)); }
   const wa = e.target.closest('[data-wa]');
-  if(wa){ const c = convites.find(x=> x.id === wa.dataset.wa); return abrirWhatsApp(textoConvite(linkConvite(c))); }
+  if(wa){ const c = convites.find(x=> x.id === wa.dataset.wa); return abrirWhatsApp(textoConvite(linkConvite(c), c.nome)); }
   const cc = e.target.closest('[data-cancel]');
   if(cc){
     if(!(await confirmar({ titulo:"Cancelar este convite?", texto:"O link para de funcionar.", botao:"Cancelar convite", perigo:true }))) return;
@@ -345,7 +353,7 @@ document.getElementById('btnCreateInvite').onclick = async ()=>{
   const { data, error } = await sb.from('invites').insert(linha).select().single();
   if(error){ showToast("Não consegui criar o convite: " + error.message); return; }
   const url = linkConvite(data);
-  mostrarMensagemConvite(document.getElementById('invResult'), url, grupo ? (u=> textoConviteGrupo(u, !!linha.liberar_na_hora)) : null);
+  mostrarMensagemConvite(document.getElementById("invResult"), url, grupo ? (u=> textoConviteGrupo(u, !!linha.liberar_na_hora, linha.expira_em)) : (u=> textoConvite(u, nome)));
   document.getElementById('invName').value = "";
   document.getElementById('invLiberar').checked = false; ajustarLiberar();   // cada link novo nasce desligado
   loadPeople();
@@ -359,3 +367,20 @@ document.querySelector('.tab-people .subtabs').addEventListener('click', e=>{
   if(b.dataset.sub === "feedback" && typeof abriuFeedbackDono === "function") abriuFeedbackDono();
 });
 
+
+/* Excluir conta e dados (23/12, aprovado): só o dono, nunca a própria conta; pede o e-mail para confirmar */
+function excluirConta(u){
+  const quem = u.nome || u.email;
+  abrirDialogo({ titulo:`Excluir a conta de ${quem}?`, classe:"exc-dlg", foco:"#excEmail",
+    corpo:`<p class="muted" style="margin:0 0 8px">Isto apaga de vez, sem volta:</p>
+      <ul class="exc-lista"><li>${plural(u.titulos || 0, "título", "títulos")}, as listas e as notas</li><li>Comentários, curtidas e reações</li><li>Amizades e avisos</li><li>O acesso: o e-mail pode ser convidado de novo e passar pelo primeiro acesso</li></ul>
+      <p class="muted">Bloquear guarda tudo e dá para desfazer. Excluir é para testes e para quem pediu para sair.</p>
+      <label class="lab" for="excEmail">Digite o e-mail para confirmar</label><input type="text" id="excEmail" autocomplete="off" autocapitalize="off" placeholder="${esc(u.email || "")}">`,
+    botoes:[{ texto:"Cancelar" }, { texto:"Excluir de vez", classe:"btn-danger", id:"excOk", acao: async ()=>{
+      if((document.getElementById('excEmail').value || "").trim().toLowerCase() !== (u.email || "").toLowerCase()){ showToast("O e-mail não confere"); return false; }
+      const { error } = await sb.rpc('excluir_usuario', { p_user: u.id });
+      if(error){ showToast("Não consegui excluir: " + error.message); return false; }
+      showToast(`Conta de ${quem} excluída`); loadPeople(); } }],
+    aoAbrir: ()=>{ const ok = document.getElementById('excOk'), inp = document.getElementById('excEmail'); ok.disabled = true;
+      inp.addEventListener('input', ()=>{ ok.disabled = inp.value.trim().toLowerCase() !== (u.email || "").toLowerCase(); }); } });
+}
