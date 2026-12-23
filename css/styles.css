@@ -1354,3 +1354,16 @@ body.tw-nav-on #novFaixa{ display:none !important; }
 .fx-dados .fx-row:last-child{ border-bottom:none; } .ep-box{ border-top:none; margin-top:8px; }
 .pv-av.fim{ cursor:default; border-color:var(--line); } .pv-av.fim > svg{ color:var(--text-dim); }
 .nv-marca{ white-space:nowrap; font-size:16px !important; }
+/* Faixa do Hoje em telas grandes (23/12, aprovado) */
+.hj-ind{ display:inline-flex; align-items:center; gap:8px; text-align:left; padding-top:6px; padding-bottom:6px; } .hj-dt{ flex:none; }
+.hj-dt{ display:inline-grid; place-items:center; min-width:22px; height:22px; padding:0 6px; border-radius:11px; background:var(--amber); color:#14120c; font:700 12px 'Inter',sans-serif; }
+@media (min-width:1000px){
+  .hj-faixa{ min-height:220px; padding:18px; }
+  .hj-sobre{ top:18px; left:18px; right:18px; }
+  .hj-ind{ min-height:44px; padding:0 18px; font-size:15px; gap:10px; }
+  .hj-dt{ min-width:26px; height:26px; font-size:14px; border-radius:13px; }
+  .hj-blocos{ gap:12px; }
+  .hj-bl{ flex-direction:row; align-items:center; justify-content:flex-start; gap:10px; min-height:72px; padding:12px 18px; }
+  .hj-n{ font-size:28px; gap:10px; } .hj-n svg{ width:24px; height:24px; }
+  .hj-r{ font-size:15px; color:#d6d4cc; }
+}

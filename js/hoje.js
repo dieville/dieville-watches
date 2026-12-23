@@ -43,8 +43,9 @@ function avisoAmigos(){
   const b = document.getElementById('novBadge'), amg = b && b.style.display !== "none" ? Number(b.textContent) || 0 : 0;
   const meus = (typeof novTemporadas !== "undefined" ? novTemporadas : []).filter(t=> t.urg <= 1).length;
   const n = amg + meus; if(!n) return "";
-  const txt = meus && amg ? `${plural(meus, "novidade", "novidades")} nos seus títulos e ${amg} de amigos` : meus ? `${plural(meus, "novidade", "novidades")} nos seus títulos` : `${plural(amg, "novidade", "novidades")} de amigos`;
-  return `<button type="button" class="hj-ind" data-hj-nov="${meus ? "novidades" : "amigos"}">${txt} ›</button>`;
+  const pal = k=> k === 1 ? "novidade" : "novidades";
+  const [num, txt] = meus && amg ? [meus, `${pal(meus)} nos seus títulos e ${amg} de amigos`] : meus ? [meus, `${pal(meus)} nos seus títulos`] : [amg, `${pal(amg)} de amigos`];
+  return `<button type="button" class="hj-ind" data-hj-nov="${meus ? "novidades" : "amigos"}"><span class="hj-dt">${num}</span>${txt} ›</button>`;
 }
 function perguntaHTML(e){
   const op = (lista, chave)=> lista.map(([v, t])=> `<button type="button" role="radio" aria-checked="${e[chave] === v}" class="${e[chave] === v ? "on" : ""}" data-hj-${chave}="${v}">${t}</button>`).join("");
