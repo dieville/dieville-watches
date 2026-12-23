@@ -70,6 +70,28 @@ async function loadShows(){
   const { data, error } = await sb.from('titles').select('*').eq('user_id', currentUser.id).order('titulo');
   if(error){ console.error(error); showToast("Não consegui carregar seus títulos"); shows = []; return; }
   shows = data.map(fromRow);
+  await aplicarClassificacao(shows);
+}
+
+/* Classificação oficial por título (a mesma para todos). Vence a carga gravada em cada catálogo. */
+const CARGA_POR_SOMA = n => n <= 1 ? "Baixa (Fácil digestão)" : n <= 3 ? "Média (Atenção moderada)" : "Alta (Foco total)";
+async function aplicarClassificacao(lista){
+  const ids = [...new Set(lista.filter(s=> s.tmdbId).map(s=> s.tmdbId))];
+  if(!ids.length) return;
+  const mapa = new Map();
+  for(let i = 0; i < ids.length; i += 200){
+    const { data, error } = await sb.from('classificacao').select('tmdb_media,tmdb_id,atencao,memoria,peso,climas,origem').in('tmdb_id', ids.slice(i, i + 200));
+    if(error){ console.error(error); return; }
+    data.forEach(c=> mapa.set(`${c.tmdb_media}:${c.tmdb_id}`, c));
+  }
+  lista.forEach(s=>{
+    const c = mapa.get(`${s.tmdbMedia}:${s.tmdbId}`);
+    if(!c) return;
+    s.cargaPropria = s.carga;
+    s.carga = CARGA_POR_SOMA(c.atencao + c.memoria + c.peso);
+    s.climas = c.climas || [];
+    s.classificacaoOrigem = c.origem;
+  });
 }
 
 async function loadLists(){
@@ -983,12 +1005,14 @@ document.getElementById('btnSave').onclick = async ()=>{
     if(currentId){
       const { data: upd, error } = await sb.from('titles').update(row).eq('id', currentId).select().single();
       if(error) throw error;
-      shows = shows.map(s => s.id===currentId ? fromRow(upd) : s);
+      const salvo = fromRow(upd); await aplicarClassificacao([salvo]);
+      shows = shows.map(s => s.id===currentId ? salvo : s);
       showToast("Atualizado");
     }else{
       const { data: ins, error } = await sb.from('titles').insert(row).select().single();
       if(error) throw error;
-      shows.push(fromRow(ins));
+      const novo = fromRow(ins); await aplicarClassificacao([novo]);
+      shows.push(novo);
       shows.sort((a,b)=> a.titulo.localeCompare(b.titulo));
       showToast("Adicionado");
     }
@@ -1138,6 +1162,37 @@ const GENERO_REGRAS = [
 ];
 function generoTokens(g){ const t = semAcento(g); return new Set(GENERO_REGRAS.filter(([, re])=> re.test(t)).map(([k])=> k)); }
 
+/* Regra automática de cansaço (cópia da função classificar_auto do banco; mudou lá, muda aqui) */
+function resumoAtual(){ const el = document.getElementById('fResumo'); return el ? el.value : ""; }
+function classificarAuto(genero, resumo, tipo, temporadas){
+  const g = (genero || "").toLowerCase(), r = (resumo || "").toLowerCase();
+  const serie = tipo !== "Filme" || !!temporadas;
+  const comedia = /com[eé]dia|sitcom|conforto/.test(g);
+  const tenso = /suspense|thriller|crime|terror|mist[eé]rio|investiga|espionagem|psicol[oó]g|policial/.test(g);
+  const acao = /a[cç][aã]o|aventura|guerra|fantasia|super-her|esporte/.test(g);
+  const scifi = /fic[cç][aã]o|sci-fi|cyberpunk|distopia/.test(g);
+  const anime = /anima[cç][aã]o|anime/.test(g) || tipo === "Anime";
+  let a = 1, m, p = 1;
+  if(comedia && !tenso) a = 0;
+  if(anime && acao && !tenso && !scifi) a = 0;
+  if(tenso && !comedia && !/terror/.test(g)) a = 2;
+  if(scifi && !comedia && /tempo|realidade|cientistas|leis da ci[eê]ncia|consci|futuro/.test(r)) a = 2;
+  if(anime && /drama|fic[cç][aã]o|dark/.test(g) && !comedia) a = 2;
+  if(serie){
+    m = ((comedia && !tenso) || /antologia/.test(g)) ? 0 : 1;
+    if(/mist[eé]rio|[eé]pic/.test(g) || /conspira|gera[cç][oõ]es|fam[ií]lias|trono|guerra civil|imp[eé]rio|desaparec|linhas? do tempo|segredos/.test(r)) m++;
+  }else{
+    m = 0;
+    if(/viag\S* (no|através do) tempo|loop|sonhos|mem[oó]rias|realidades|anos depois|d[eé]cadas/.test(r) || /mist[eé]rio/.test(g)) m++;
+    if(/[eé]pic/.test(g) || /terra-m[eé]dia/.test(r)) m++;
+  }
+  if(comedia && !tenso) p = 0;
+  if((/terror|guerra|crime|psicol|thriller/.test(g) && !comedia) || /assassin|serial|massacre|v[ií]cio|abuso|sequestr|tortur|suic[ií]d|psicopat|brutal|violen|homic[ií]d|morte de|mortos/.test(r)) p++;
+  if(anime && acao && !tenso && !/massacre|mortos|vingan/.test(r)) p = Math.min(p, 1);
+  const lim = x=> Math.max(0, Math.min(2, x));
+  return { atencao: lim(a), memoria: lim(m), peso: lim(p) };
+}
+
 function sugerir(genero, tipo, minutos, temporadas, ignorarId){
   const alvo = generoTokens(genero);
   const vibe = {}, carga = { baixa:0, media:0, alta:0 };
@@ -1155,24 +1210,9 @@ function sugerir(genero, tipo, minutos, temporadas, ignorarId){
     const ck = cargaKey(s.carga);
     if(ck){ carga[ck] += w; peso += w; }
   }
-  // carga: o que o seu catálogo diz para esses gêneros, ajustado pela duração
-  // o catálogo pesa só metade: antes ele puxava quase tudo para "Pede foco" e se reforçava
-  const neutro = { baixa:.34, media:.33, alta:.33 };
-  const p = {};
-  for(const k of ["baixa","media","alta"]) p[k] = (peso ? .5 * (carga[k] / peso) : 0) + (peso ? .5 : 1) * neutro[k];
-  if(minutos){
-    if(minutos <= 30){ p.baixa += .3; p.alta -= .15; }
-    else if(minutos <= 45){ p.media += .1; }
-    else if(minutos >= 55){ p.alta += .2; p.baixa -= .1; }
-    if(tipo === "Filme" && minutos >= 140) p.alta += .15;
-  }
-  if((alvo.has("comedia") || alvo.has("animacao") || alvo.has("familia")) && (!minutos || minutos <= 35)) p.baixa += .2;
-  if(tipo === "Anime" && alvo.has("acao") && (!minutos || minutos <= 30)) p.baixa += .1;
-  if(alvo.has("psicologico") || alvo.has("misterio") || alvo.has("politico")) p.alta += .1;
-  if(temporadas && temporadas >= 5) p.alta += .05;
-  const ordem = Object.entries(p).sort((a,b)=> b[1] - a[1]);
-  let escolha = ordem[0][0];
-  const cargaV = { baixa:"Baixa (Fácil digestão)", media:"Média (Atenção moderada)", alta:"Alta (Foco total)" }[escolha];
+  // carga: regra fixa, a mesma do banco (classificar_auto). Não copia mais o catálogo.
+  const r = classificarAuto(genero, resumoAtual(), tipo, temporadas);
+  const cargaV = CARGA_POR_SOMA(r.atencao + r.memoria + r.peso);
   const vibeV = Object.values(vibe).sort((a,b)=> b.score - a.score).slice(0, 2).map(v=> v.label).join(", ");
   return { carga: cargaV, vibe: vibeV };
 }
