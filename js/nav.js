@@ -24,7 +24,7 @@ const navItem = (k, t)=> `<button type="button" class="nv-i" data-nav="${k}">${n
 function destinoAtual(){
   const t = document.body.dataset.tab || "catalogo";
   if(t === "amigos" || t === "novidades") return "amigos";
-  if(t === "listas" || t === "pessoas") return "perfil";
+  if(t === "listas" || t === "pessoas" || t === "perfil") return "perfil";
   const lista = document.getElementById('queroMuito') || document.getElementById('resultsBar');
   return lista && lista.getBoundingClientRect().top < window.innerHeight * .35 ? "lista" : "hoje";
 }
@@ -43,8 +43,8 @@ document.addEventListener('click', e=>{
   const b = e.target.closest('.tw-nav [data-nav]'); if(!b) return;
   const k = b.dataset.nav;
   if(k === "mais"){ document.getElementById('btnAdd').click(); return; }
-  if(k === "perfil"){ e.stopPropagation(); document.getElementById('btnAccount').click(); return; }
-  if(k === "amigos"){ setTab(document.getElementById('tabAmigos')?.style.display !== "none" ? "amigos" : "novidades"); marcarNav(); return; }
+  if(k === "perfil"){ abrirPerfil(); marcarNav(); return; }
+  if(k === "amigos"){ setTab("novidades"); marcarNav(); return; }
   if(document.body.dataset.tab !== "catalogo") setTab("catalogo");
   if(k === "hoje"){
     if(filtrosAtivos() || viewingListId){ resetFilters(); viewingListId = null; render(); }
@@ -59,3 +59,32 @@ window.addEventListener('scroll', ()=>{ clearTimeout(marcarNav._t); marcarNav._t
 new MutationObserver(marcarNav).observe(document.body, { attributes:true, attributeFilter:["data-tab"] });
 setInterval(marcarNav, 4000);
 marcarNav();
+
+/* ---------- onda (c): Amigos com Novidades e Amigos lado a lado; Perfil como página ---------- */
+function seletorAmigos(atual){
+  if(document.getElementById('tabAmigos')?.style.display === "none") return "";
+  return `<div class="nv-seg" role="tablist" aria-label="Amigos"><button type="button" role="tab" aria-selected="${atual === "novidades"}" class="${atual === "novidades" ? "on" : ""}" data-nav-ir="novidades">Novidades</button><button type="button" role="tab" aria-selected="${atual === "amigos"}" class="${atual === "amigos" ? "on" : ""}" data-nav-ir="amigos">Amigos</button></div>`;
+}
+function pintarSeletores(){
+  [["novidades", ".tab-novidades"], ["amigos", ".tab-amigos"]].forEach(([k, sel])=>{
+    const sec = document.querySelector(sel); if(!sec) return;
+    let slot = sec.querySelector('.nv-seg-slot');
+    if(!slot){ slot = document.createElement('div'); slot.className = 'nv-seg-slot'; sec.prepend(slot); }
+    slot.innerHTML = seletorAmigos(k);
+  });
+}
+function abrirPerfil(){
+  let pg = document.getElementById('perfilPage');
+  if(!pg){
+    pg = document.createElement('section'); pg.id = 'perfilPage'; pg.className = 'people-page app-only tab-perfil';
+    const nome = profile?.nome || currentUser?.user_metadata?.full_name || "";
+    pg.innerHTML = `<div class="pf-top"><span class="pf-av">${typeof fotoHTML === "function" && profile ? fotoHTML(profile, "pf-foto") : esc((nome || "?")[0])}</span><div><h2>${esc(nome || "Perfil")}</h2><div class="pc-sub" id="pfEmail"></div></div></div><div class="pf-menu" id="pfMenu"></div>`;
+    document.querySelector('.tab-amigos').after(pg);
+    const menu = document.getElementById('acctMenu'), alvo = pg.querySelector('#pfMenu');
+    pg.querySelector('#pfEmail').textContent = document.getElementById('acctEmail')?.textContent || currentUser?.email || "";
+    [...menu.children].forEach(el=>{ if(el.id !== 'acctEmail') alvo.appendChild(el); });
+  }
+  setTab('perfil');
+}
+document.addEventListener('click', e=>{ if(e.target.closest('[data-nav-ir]')) setTimeout(pintarSeletores, 0); });
+new MutationObserver(()=> setTimeout(pintarSeletores, 0)).observe(document.body, { attributes:true, attributeFilter:["data-tab"] });

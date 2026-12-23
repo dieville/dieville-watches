@@ -1184,3 +1184,19 @@ body.tw-nav-on{ padding-bottom:110px; }
 .ep-gifsel{ display:flex; align-items:center; gap:8px; margin-top:6px; } .ep-gifsel img{ height:72px; border-radius:10px; }
 .ep-gifbox{ margin-top:8px; } .ep-gifbox input{ width:100%; min-height:44px; background:#211f17; border:1px solid #7e7860; border-radius:14px; color:var(--text); padding:0 12px; font:inherit; }
 .ep-gifgrid{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:6px; max-height:260px; overflow:auto; } .ep-gifgrid button{ padding:0; border:none; background:none; cursor:pointer; } .ep-gifgrid img{ width:100%; border-radius:8px; display:block; }
+
+/* ---------- onda (c): Amigos e Perfil (23/12) ---------- */
+body[data-tab="perfil"] .tab-cat, body[data-tab="perfil"] .tab-lists, body[data-tab="perfil"] .tab-people, body[data-tab="perfil"] .tab-amigos, body[data-tab="perfil"] .tab-novidades{ display:none !important; }
+body:not([data-tab="perfil"]) .tab-perfil{ display:none !important; }
+body.tw-nav-on .topbar #btnAccount{ display:none; }
+.nv-seg{ display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; border-radius:22px; background:#1b1913; border:1px solid var(--line); margin:0 0 14px; max-width:420px; }
+.nv-seg button{ min-height:44px; border:none; border-radius:18px; background:none; color:var(--text-dim); font:600 14px 'Inter',sans-serif; cursor:pointer; }
+.nv-seg button.on{ background:var(--amber); color:#231c02; }
+.pf-top{ display:flex; align-items:center; gap:14px; margin-bottom:16px; } .pf-top h2{ margin:0; }
+.pf-av, .pf-av img, .pf-foto{ width:64px; height:64px; border-radius:50%; background:#211f17; display:flex; align-items:center; justify-content:center; font:700 24px 'Space Grotesk',sans-serif; overflow:hidden; object-fit:cover; flex:none; }
+.pf-menu{ display:flex; flex-direction:column; background:#1b1913; border:1px solid var(--line); border-radius:24px; padding:8px; max-width:560px; }
+.pf-menu > button, .pf-menu > div > button{ display:flex; align-items:center; gap:10px; width:100%; min-height:48px; padding:0 12px; border:none; background:none; color:var(--text); font:500 15px 'Inter',sans-serif; text-align:left; border-radius:14px; cursor:pointer; }
+.pf-menu > button:hover, .pf-menu > div > button:hover{ background:#ffffff0d; }
+.pf-menu hr{ border:none; border-top:1px solid var(--line); margin:6px 4px; }
+.pf-menu .acct-sec{ font-size:12px; color:var(--text-dim); text-transform:uppercase; letter-spacing:.06em; padding:8px 12px 2px; }
+.pf-menu .acct-sw{ justify-content:space-between; }
