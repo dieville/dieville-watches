@@ -1471,10 +1471,7 @@ body:has(.overlay.open){ overflow:hidden; }
 .filter-box .search-wrap .search:focus{ border-color:var(--amber); box-shadow:0 0 0 3px #facc1533; }
 .filter-box .search-wrap .s-ic svg, .filter-box .search-wrap svg{ width:20px; height:20px; }
 /* iPad: quem rola é a camada da caixa, não a caixa (23/12). Rolagem interna de caixa com max-height falhava no Safari/Chrome do iPad */
-@media (min-width:641px){
-  .overlay.open{ overflow-y:auto; -webkit-overflow-scrolling:touch; align-items:flex-start; padding:5vh 20px; }
-  .overlay .modal, .overlay .modal.dlg{ max-height:none; overflow:visible; margin:0 auto; touch-action:auto; }
-}
+/* (23/12) a rolagem pela camada foi desfeita: o problema no iPad era a falta de respiro no fim, e o título fixo da caixa ficava no meio da tela */
 .modal.dlg{ padding-bottom:28px; } @media (max-width:640px){ .dlg.ficha{ padding-bottom:calc(32px + env(safe-area-inset-bottom)); } }
 .am-acoes{ display:flex; gap:8px; justify-content:flex-start; margin:4px 0 16px; } .am-acoes .btn{ display:inline-flex; align-items:center; gap:8px; min-height:44px; width:auto; flex:none; padding:0 16px; } .am-acoes .svc-ic{ width:18px; height:18px; }
 .pf-voltar{ display:inline-flex; align-items:center; gap:4px; min-height:44px; padding:0 12px 0 4px; margin:8px 0; background:none; border:none; color:var(--amber); font:600 15px "Inter",sans-serif; cursor:pointer; } .pf-voltar .svc-ic{ width:20px; height:20px; }
@@ -1503,3 +1500,6 @@ body.hoje-vazio #firstRunState, body.hoje-vazio .cine-box{ display:none !importa
 .topbar{ position:relative; } .tb-lupa{ position:absolute; right:16px; top:50%; transform:translateY(-50%); margin:0; }
 body.hoje-vazio header.hero, body.hoje-vazio #dirCards, body.hoje-vazio #energiaBox, body.hoje-vazio #poucosNota{ display:none !important; }
 .hj-vz + .hj-h{ margin-top:24px; }
+/* Aviso (toast) acima do menu inferior (23/12) */
+@media (max-width:999px){ body[data-mode="app"] .toast{ bottom:calc(92px + env(safe-area-inset-bottom)); z-index:70; max-width:calc(100% - 32px); width:max-content; box-sizing:border-box; } }
+.toast{ box-shadow:0 8px 24px #000a; }
