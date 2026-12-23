@@ -33,7 +33,7 @@ function marcarNav(){
   document.querySelectorAll('.tw-nav [data-nav]').forEach(b=>{ const on = b.dataset.nav === d; b.classList.toggle('on', on); if(on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   const n = id=>{ const el = document.getElementById(id); return el && el.style.display !== "none" ? Number(el.textContent) || 0 : 0; };
   const pinta = (k, v)=>{ const b = document.getElementById('nvB-' + k); if(b){ b.hidden = !v; b.textContent = v; } };
-  pinta("amigos", n('novBadge') + n('amigosBadge') + ((typeof novTemporadas !== "undefined" ? novTemporadas : []).filter(t=> t.urg <= 1).length));
+  pinta("amigos", n('novBadge') + n('amigosBadge') + (typeof novNaoVistas === "function" ? novNaoVistas().length : 0));
   pinta("perfil", n('pendBadge') + n('fbRespBadge') + n('repBadge'));
   const u = document.getElementById('nvUsuarios'); if(u) u.hidden = document.getElementById('tabPessoas')?.style.display === "none";
 }

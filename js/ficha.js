@@ -60,7 +60,7 @@ function fichaHTML(s, publico){
   const tipo = s.tipo || "Série";
   const gen = [...generoTokens(s.genero)].map(t=> GENERO_LABEL[t]).join(", ") || esc(s.genero || "");
   const lin = (id, rot, val)=> `<div id="${id}"${val ? "" : " hidden"}><dt>${rot}</dt><dd>${val || ""}</dd></div>`;
-  const dur = tipo === "Filme" ? esc(s.duracao || "") : [temporadasDe(s), esc((s.duracao || "").replace(/\s*·\s*\d+\s+temporadas?/, ""))].filter(Boolean).join(" · ");
+  const dur = tipo === "Filme" ? esc(s.duracao || "") : [temporadasDe(s), esc((s.duracao || "").replace(/\s*·?\s*\d+\s+temporadas?\s*·?\s*/, " ").trim())].filter(Boolean).join(" · ");
   const temNota = s.nota !== null && s.nota !== undefined && s.nota !== "";
   const estrelas = [1,2,3,4,5].map(n=> `<button type="button" role="radio" aria-checked="${s.minhaNota === n}" aria-label="${n} de 5: ${NOTA_TXT[n]}" data-minha="${n}" class="${s.minhaNota >= n ? "on" : ""}">★</button>`).join("");
   return `<div class="fx fx2">

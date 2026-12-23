@@ -41,7 +41,7 @@ function faixaHTML(){
 }
 function avisoAmigos(){
   const b = document.getElementById('novBadge'), amg = b && b.style.display !== "none" ? Number(b.textContent) || 0 : 0;
-  const meus = (typeof novTemporadas !== "undefined" ? novTemporadas : []).filter(t=> t.urg <= 1).length;
+  const meus = typeof novNaoVistas === "function" ? novNaoVistas().length : 0;
   const n = amg + meus; if(!n) return "";
   const pal = k=> k === 1 ? "novidade" : "novidades";
   const [num, txt] = meus && amg ? [meus, `${pal(meus)} nos seus títulos e ${amg} de amigos`] : meus ? [meus, `${pal(meus)} nos seus títulos`] : [amg, `${pal(amg)} de amigos`];

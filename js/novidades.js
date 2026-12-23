@@ -266,7 +266,7 @@ document.addEventListener('click', async e=>{
     await loadShows(); render();
     showToast("Adicionado ao seu catálogo em Quero ver", { acao:"Desfazer", ms:6000, onAcao: async ()=>{
       await sb.from('titles').delete().eq('id', data.id).eq('user_id', currentUser.id);
-      shows = shows.filter(s=> s.id !== data.id); render(); showToast("Removido do seu catálogo");
+      shows = shows.filter(s=> s.id !== data.id); render(); atualizarItem(vou.dataset.nvVou, x=>{ x._vou = false; }); showToast("Removido do seu catálogo");
     } });
     return;
   }

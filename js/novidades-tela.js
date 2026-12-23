@@ -124,3 +124,35 @@ function seloCapa(s){
 }
 const _tileSelo = tileHTML;
 tileHTML = function(s){ return _tileSelo(s).replace('<div class="tl-po"', `<div class="tl-po"`).replace(/(<div class="tl-po"[^>]*>)/, `$1${seloCapa(s)}`); };
+
+/* Contador de Novidades (23/12): conta só o que você ainda não viu.
+   Soma: (1) curtidas e comentários de amigos no que você postou, desde a última vez que abriu Novidades;
+   (2) pedidos de amizade esperando resposta; (3) episódios e temporadas que saíram nos seus títulos e você ainda não viu em Para você.
+   Zera: (1) ao abrir Para você ou Amigos; (2) ao aceitar ou recusar o pedido; (3) ao abrir Para você. */
+const NOV_VISTAS = 'tw-nov-vistas';
+function novVistas(){ try{ return new Set(JSON.parse(localStorage.getItem(NOV_VISTAS) || "[]")); }catch(e){ return new Set(); } }
+function novNaoVistas(){ const v = novVistas(); return (typeof novTemporadas !== "undefined" ? novTemporadas : []).filter(t=> t.urg <= 1 && !v.has(t.chave)); }
+function marcarNovVistas(){
+  const novas = novNaoVistas(); if(!novas.length) return;
+  const v = novVistas(); novas.forEach(t=> v.add(t.chave));
+  try{ localStorage.setItem(NOV_VISTAS, JSON.stringify([...v].slice(-400))); }catch(e){}
+  atualizarNovidadesUI();
+}
+function marcarRetornoVisto(){
+  if(typeof retornoNovo !== "function" || !retornoNovo().length) return;
+  sb.rpc('marcar_retorno_visto'); if(profile) profile.retorno_visto_em = new Date().toISOString();
+  atualizarBadgeAmigos();
+}
+function atualizarNovidadesUI(){
+  if(typeof marcarNav === "function") marcarNav();
+  const sobre = document.querySelector('.hj-sobre');
+  if(sobre && typeof avisoAmigos === "function"){ sobre.querySelector('.hj-ind')?.remove(); const h = avisoAmigos(); if(h) sobre.insertAdjacentHTML('afterbegin', h); }
+}
+const _renderParaVoceCont = renderParaVoce;
+renderParaVoce = function(){ _renderParaVoceCont(); if(document.body.dataset.tab === "novidades"){ marcarNovVistas(); marcarRetornoVisto(); } };
+const _montarTelaAmigosCont = montarTelaAmigos;
+montarTelaAmigos = function(){ _montarTelaAmigosCont(); marcarRetornoVisto(); };
+const _badgeAmigosCont = atualizarBadgeAmigos;
+atualizarBadgeAmigos = function(){ _badgeAmigosCont(); atualizarNovidadesUI(); };
+const _reconstruirTempCont = reconstruirTemporadas;
+reconstruirTemporadas = function(){ const r = _reconstruirTempCont.apply(this, arguments); atualizarNovidadesUI(); return r; };

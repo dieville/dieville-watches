@@ -1460,7 +1460,7 @@ body.filtros-open .sheet-foot{ display:flex; gap:10px; } body.filtros-open .shee
 /* Correções 23/12 tarde */
 body:has(.overlay.open){ overflow:hidden; }
 .overlay{ overscroll-behavior:contain; } .overlay .modal{ overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; touch-action:pan-y; }
-.rxn[data-nv-curtir].on{ color:#ef4444; border-color:var(--line); background:var(--surface); } .rxn[data-nv-curtir].on .svc-ic{ fill:#ef4444; stroke:#ef4444; }
+.rxn[data-nv-curtir].on{ color:var(--amber); border-color:var(--line); background:var(--surface); } .rxn[data-nv-curtir].on .svc-ic{ fill:var(--amber); stroke:var(--amber); }
 .rxn.ok{ display:inline-flex; align-items:center; gap:4px; color:var(--text-dim); border-style:dashed; cursor:default; }
 #amTopo .am-feed{ align-items:stretch; } #amTopo .am-feed .am-fc{ display:flex; flex-direction:column; height:100%; box-sizing:border-box; }
 #amTopo .am-fh .am-tx{ display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
@@ -1470,3 +1470,8 @@ body:has(.overlay.open){ overflow:hidden; }
 .filter-box .search-wrap .search{ min-height:52px; font-size:16px; border:1px solid #7e7860; background:#14120c; }
 .filter-box .search-wrap .search:focus{ border-color:var(--amber); box-shadow:0 0 0 3px #facc1533; }
 .filter-box .search-wrap .s-ic svg, .filter-box .search-wrap svg{ width:20px; height:20px; }
+/* iPad: quem rola é a camada da caixa, não a caixa (23/12). Rolagem interna de caixa com max-height falhava no Safari/Chrome do iPad */
+@media (min-width:641px){
+  .overlay.open{ overflow-y:auto; -webkit-overflow-scrolling:touch; align-items:flex-start; padding:5vh 20px; }
+  .overlay .modal, .overlay .modal.dlg{ max-height:none; overflow:visible; margin:0 auto; touch-action:auto; }
+}
