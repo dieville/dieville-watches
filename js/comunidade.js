@@ -41,6 +41,7 @@ document.getElementById('btnCompartilhar').onclick = async ()=>{
 function fraseAtividade(a){
   const t = `<b>${esc(a.titulo)}</b>`;
   if(a.tipo === "assistindo") return `começou a assistir ${t}`;
+  if(a.tipo === "entrou") return `entrou no app pelo seu convite. Vocês já são amigos.`;
   if(a.tipo === "comentario") return `comentou em ${t}`;
   const r = REACOES.find(x=> x.v === a.detalhe);
   if(a.detalhe === "amei") return `marcou ${t} como <b>Amei</b>`;

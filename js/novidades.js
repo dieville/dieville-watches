@@ -17,6 +17,7 @@ function fraseNovidade(a){
   const t = `<b>${esc(a.titulo)}</b>`;
   if(a.tipo === "assistindo") return `começou a assistir ${t}`;
   if(a.tipo === "concluiu") return `terminou ${t}${Number(a.detalhe) ? ` e deu <span class="estrelas" aria-label="${a.detalhe} de 5">${"★".repeat(Number(a.detalhe))}${"☆".repeat(5 - Number(a.detalhe))}</span>` : ""}`;
+  if(a.tipo === "entrou") return `entrou no app pelo seu convite. Vocês já são amigos.`;
   if(a.tipo === "lista") return `publicou a lista ${t}${a.detalhe ? ` · ${plural(Number(a.detalhe), "título", "títulos")}` : ""}`;
   return fraseAtividade(a);
 }
@@ -42,6 +43,11 @@ async function carregarNovidadesAmigos(){
   novFeed = f || []; novRetorno = r || [];
 }
 const retornoNovo = ()=> novRetorno.filter(r=> !profile?.retorno_visto_em || r.created_at > profile.retorno_visto_em);
+// atividade nova de amigos desde a última vez que a aba Amigos foi aberta (antes a faixa só contava retorno para mim)
+const AMG_VISTO = ()=> "tw-amg-visto-" + (currentUser?.id || "");
+function amigosVistoEm(){ try{ return localStorage.getItem(AMG_VISTO()) || new Date(Date.now() - 3 * 864e5).toISOString(); }catch(e){ return ""; } }
+const amigosNovos = ()=>{ const v = amigosVistoEm(); return novFeed.filter(a=> a.created_at > v); };
+function marcarAmigosVisto(){ if(!amigosNovos().length) return; try{ localStorage.setItem(AMG_VISTO(), new Date().toISOString()); }catch(e){} atualizarBadgeAmigos(); }
 
 /* ---------- faixa no catálogo ---------- */
 function itensFaixa(){
@@ -190,7 +196,7 @@ atualizarBadgeAmigos = function(){
   const pedidos = amigos.filter(a=> a.status === "pendente" && a.recebido).length;
   const b = document.getElementById('amigosBadge');
   b.textContent = pedidos; b.style.display = pedidos ? "" : "none";
-  const n = retornoNovo().length, c = document.getElementById('novBadge');
+  const n = retornoNovo().length + amigosNovos().length, c = document.getElementById('novBadge');
   if(c){ c.textContent = n; c.style.display = n ? "" : "none"; }
 };
 

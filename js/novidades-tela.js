@@ -151,7 +151,7 @@ function atualizarNovidadesUI(){
 const _renderParaVoceCont = renderParaVoce;
 renderParaVoce = function(){ _renderParaVoceCont(); if(document.body.dataset.tab === "novidades"){ marcarNovVistas(); marcarRetornoVisto(); } };
 const _montarTelaAmigosCont = montarTelaAmigos;
-montarTelaAmigos = function(){ _montarTelaAmigosCont(); marcarRetornoVisto(); };
+montarTelaAmigos = function(){ _montarTelaAmigosCont(); marcarRetornoVisto(); if(typeof marcarAmigosVisto === "function") marcarAmigosVisto(); };
 const _badgeAmigosCont = atualizarBadgeAmigos;
 atualizarBadgeAmigos = function(){ _badgeAmigosCont(); atualizarNovidadesUI(); };
 const _reconstruirTempCont = reconstruirTemporadas;

@@ -36,7 +36,7 @@ function renderTopoAmigos(){
     const a = g.a, n = g.itens.length;
     const acao = n === 1 ? fraseNovidade(a) : `${plural(n, "novidade", "novidades")}: ${g.itens.slice(0, 2).map(x=> fraseNovidade(x)).join(" · ")}`;
     html += `<div class="am-fc"><div class="am-fh"><span class="am-av">${fotoHTML(a, "am-ft")}</span><div><b>${esc((a.nome || "Alguém").split(" ")[0])}</b> <span class="am-tx">${acao}</span><small>${tempoAtras(a.created_at)}</small></div></div>
-      <div class="am-fr">${g.itens.slice(0, n > 4 ? 3 : 4).map(x=> `<div role="button" tabindex="0" class="am-po" data-nv-ficha="${x.id}" aria-label="Ver ${esc(x.titulo)}" style="${capa(x.imagem_url, x.titulo)}"></div>`).join("")}${n > 4 ? `<div class="am-po am-mais" aria-hidden="true">+${n - 3}</div>` : ""}</div>
+      <div class="am-fr">${g.itens.filter(x=> x.tipo !== "entrou").slice(0, n > 4 ? 3 : 4).map(x=> `<div role="button" tabindex="0" class="am-po" data-nv-ficha="${x.id}" aria-label="Ver ${esc(x.titulo)}" style="${capa(x.imagem_url, x.titulo)}"></div>`).join("")}${n > 4 ? `<div class="am-po am-mais" aria-hidden="true">+${n - 3}</div>` : ""}</div>
       ${botoesNovidade(a)}<div class="nv-coms am-coms" id="coms-${a.id}" hidden></div></div>`;
   });
   if(diaAnt) html += "</div>";
