@@ -6,7 +6,8 @@
 <title>The Watchlist</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css?v=20261224a">
+<link rel="stylesheet" href="css/styles.css?v=20261231a">
+<link rel="stylesheet" href="css/ds.css?v=20261231a">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0a0906">
 <link rel="apple-touch-icon" href="img/icon-180.png">
@@ -161,7 +162,7 @@
   <div class="search-wrap">
     <span class="s-ic" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"  aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
     <input class="search" id="search" type="search" placeholder="Buscar na sua lista" aria-label="Buscar" autocomplete="off">
-    <button class="s-clear" id="btnClearSearch" aria-label="Limpar busca">✕</button>
+    <button class="s-clear" id="btnClearSearch" aria-label="Limpar busca"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <button type="button" class="fbtn-m fbtn-ic" id="btnFiltros" aria-expanded="false" aria-controls="filtroSheet" aria-label="Filtros"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span id="filtrosN" class="fbadge"></span></button>
   </div>
   <div class="chips-status" id="chipsStatus" role="group" aria-label="Status">
@@ -223,13 +224,13 @@
   <span id="resultsText"></span>
   <button class="linkbtn" id="btnClearFilters" style="display:none">Limpar filtros</button>
   <div class="sort-wrap">
-    <button class="cta-ctx" id="btnCreateFromFilter" style="display:none">Criar lista com estes →</button>
-    <select class="sort-sel" id="sortSel" aria-label="Ordenar">
-      <option value="proximos">Ordenar: Próximos a assistir</option>
-      <option value="nota">Ordenar: Maior nota</option>
-      <option value="az">Ordenar: A a Z</option>
-      <option value="recentes">Ordenar: Adicionados recentemente</option>
-    </select>
+    <button class="btn btn-ghost cta-ctx" id="btnCreateFromFilter" style="display:none">Criar lista com estes</button>
+    <span class="sort-c"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14M4 16l3 3 3-3M17 19V5M14 8l3-3 3 3"/></svg><select class="sort-sel" id="sortSel" aria-label="Ordenar">
+      <option value="proximos">Próximos a assistir</option>
+      <option value="nota">Maior nota</option>
+      <option value="az">A a Z</option>
+      <option value="recentes">Adicionados recentemente</option>
+    </select></span>
   </div>
 </div>
 
@@ -240,7 +241,8 @@
   </div>
 </div>
 <div class="empty" id="loadingState">
-  <div class="display">Carregando…</div>
+  <span class="sr-only" role="status">Carregando sua lista</span>
+  <div class="osso-g osso" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 </div>
 <div class="grid app-only tab-cat" id="grid"></div>
 <section class="people-page app-only tab-people">
@@ -355,7 +357,7 @@
 <div class="overlay" id="overlay">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-head">
-      <h2 id="modalTitle">Novo título</h2>
+      <h2 id="modalTitle">Adicionar título</h2>
       <button class="icon-btn" id="btnCloseModal" aria-label="Fechar (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true" class="x-ic"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <input type="hidden" id="editId">
@@ -363,7 +365,7 @@
       <div class="search-wrap" style="margin-bottom:10px">
         <span class="s-ic" aria-hidden="true"><svg class="svc-ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></span>
         <input class="search" id="lookupQ" type="search" placeholder="Digite o nome do título" autocomplete="off" aria-label="Buscar título">
-        <button type="button" class="s-clear" id="btnClearLookup" aria-label="Limpar busca">✕</button>
+        <button type="button" class="s-clear" id="btnClearLookup" aria-label="Limpar busca"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
       <div class="chip-group" id="lookupTipo" style="margin-bottom:12px">
         <button type="button" class="chip on" data-v="">Qualquer</button>
@@ -372,7 +374,7 @@
         <button type="button" class="chip" data-v="Anime">Anime</button>
       </div>
       <div id="lookupResults" class="lookup-res"></div>
-      <button type="button" class="linkbtn" id="btnManual" style="margin:14px 0 6px">Não achou? Preencher manualmente →</button>
+      <button type="button" class="linkbtn" id="btnManual">Não achei, preencher à mão</button>
     </section>
     <div id="formBody">
     <div class="dupbar" id="dupBar" style="display:none"></div>
@@ -498,34 +500,37 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script defer src="js/carga.js?v=20261224a"></script>
-<script defer src="js/config.js?v=20261224a"></script>
-<script defer src="js/data.js?v=20261224a"></script>
-<script defer src="js/app.js?v=20261224a"></script>
-<script defer src="js/ui.js?v=20261224a"></script>
-<script defer src="js/usuarios.js?v=20261224a"></script>
-<script defer src="js/convites.js?v=20261224a"></script>
-<script defer src="js/feedback.js?v=20261224a"></script>
-<script defer src="js/comunidade.js?v=20261224a"></script>
-<script defer src="js/ficha.js?v=20261224a"></script>
-<script defer src="js/amizades.js?v=20261224a"></script>
-<script defer src="js/novidades.js?v=20261224a"></script>
-<script defer src="js/onda2.js?v=20261224a"></script>
-<script defer src="js/onda3.js?v=20261224a"></script>
-<script defer src="js/titulo-comunidade.js?v=20261224a"></script>
-<script defer src="js/classificacao.js?v=20261224a"></script>
-<script defer src="js/privacidade-teste.js?v=20261224a"></script>
-<script defer src="js/medicao.js?v=20261224a"></script>
-<script defer src="js/home.js?v=20261224a"></script>
-<script defer src="js/hoje.js?v=20261224a"></script>
-<script defer src="js/lista.js?v=20261224a"></script>
-<script defer src="js/nav.js?v=20261224a"></script>
-<script defer src="js/episodios.js?v=20261224a"></script>
-<script defer src="js/cinema.js?v=20261224a"></script>
-<script defer src="js/amigos-tela.js?v=20261224a"></script>
-<script defer src="js/filtros.js?v=20261224a"></script>
-<script defer src="js/novidades-tela.js?v=20261224a"></script>
-<script defer src="js/listas.js?v=20261224a"></script>
-<script defer src="js/descobrir.js?v=20261224a"></script>
+<script defer src="js/carga.js?v=20261231a"></script>
+<script defer src="js/config.js?v=20261231a"></script>
+<script defer src="js/data.js?v=20261231a"></script>
+<script defer src="js/app.js?v=20261231a"></script>
+<script defer src="js/ui.js?v=20261231a"></script>
+<script defer src="js/usuarios.js?v=20261231a"></script>
+<script defer src="js/convites.js?v=20261231a"></script>
+<script defer src="js/feedback.js?v=20261231a"></script>
+<script defer src="js/comunidade.js?v=20261231a"></script>
+<script defer src="js/ficha.js?v=20261231a"></script>
+<script defer src="js/amizades.js?v=20261231a"></script>
+<script defer src="js/novidades.js?v=20261231a"></script>
+<script defer src="js/onda2.js?v=20261231a"></script>
+<script defer src="js/onda3.js?v=20261231a"></script>
+<script defer src="js/titulo-comunidade.js?v=20261231a"></script>
+<script defer src="js/classificacao.js?v=20261231a"></script>
+<script defer src="js/privacidade-teste.js?v=20261231a"></script>
+<script defer src="js/medicao.js?v=20261231a"></script>
+<script defer src="js/home.js?v=20261231a"></script>
+<script defer src="js/hoje.js?v=20261231a"></script>
+<script defer src="js/lista.js?v=20261231a"></script>
+<script defer src="js/nav.js?v=20261231a"></script>
+<script defer src="js/episodios.js?v=20261231a"></script>
+<script defer src="js/cinema.js?v=20261231a"></script>
+<script defer src="js/amigos-tela.js?v=20261231a"></script>
+<script defer src="js/filtros.js?v=20261231a"></script>
+<script defer src="js/novidades-tela.js?v=20261231a"></script>
+<script defer src="js/listas.js?v=20261231a"></script>
+<script defer src="js/descobrir.js?v=20261231a"></script>
+<script defer src="js/sugestoes.js?v=20261231a"></script>
+<script defer src="js/comeco.js?v=20261231a"></script>
+<script defer src="js/sistema.js?v=20261231a"></script>
 </body>
 </html>

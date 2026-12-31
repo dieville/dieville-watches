@@ -1,12 +1,11 @@
 /* The Watchlist: home D (31/10/2026)
    A pergunta "O que vou assistir hoje?" vem com dois cartões que já respondem:
-   Continuar de onde parei e Algo novo (sugestão pela energia). Pessoa nova vê "Comece por aqui".
+   Continuar de onde parei e Algo novo (sugestão pela energia). O começo de quem acabou de chegar está em comeco.js.
    Também: filtro Onde assistir, marca como link para o início, Escolhe pra mim pelo menu e abas com pista de rolagem. */
 
 const MIN_HOME_ENERGIA = 5;
 const CHAVE_VISTO = 'dw-ultimo-visto';
 let ordemNovo = [], chaveNovo = "", idxNovo = 0;
-let sugIniciais = null, sugCarregando = false, sugIdx = 0, totalAnterior = null;
 
 /* ---------- quando foi a última vez que mexi num título ----------
    Vale a data mais recente entre o banco (titles.atualizado_em, muda com status, temporada e episódio, em qualquer aparelho)
@@ -80,19 +79,6 @@ function cartaoNovo(s, largo){
       ${poucos ? "" : chipsEnergia()}</div>
     <div class="dc-ft"><button type="button" class="dc-link o" data-dc-outra ${titulosNovo().length > 1 ? "" : "disabled"}>↻ Outra</button><button type="button" class="dc-link" data-dc-todos="Quero assistir">Ver todos (${totalFila()})</button></div></div></div>`;
 }
-const nomesJuntos = q=>{ const a = (q || "").split(", ").filter(Boolean); return a.length > 1 ? a.slice(0, -1).join(", ") + " e " + a[a.length - 1] : (a[0] || ""); };
-function cartaoComece(){
-  const lista = sugIniciais || [];
-  const tres = [0, 1, 2].map(i=> lista.length ? lista[(sugIdx + i) % lista.length] : null).filter(Boolean);
-  const unicos = [...new Map(tres.map(t=> [t.titulo, t])).values()];
-  const n = Math.min(shows.length, MIN_TITULOS);
-  const prog = `<div class="dc-prog" role="img" aria-label="${n} de ${MIN_TITULOS} títulos">${Array.from({ length: MIN_TITULOS }, (_, k)=> `<i class="${k < n ? "on" : ""}"></i>`).join("")}</div>`;
-  return `<div class="dc-comece"><div class="dc-tt">Monte o seu começo</div>${prog}
-    <div class="dc-mt"><b>${n} de ${MIN_TITULOS}.</b> Com ${MIN_TITULOS} títulos, a energia e os filtros aparecem.</div>
-    ${unicos.length ? `<div class="dc-mt dc-quem">Sugestões de quem você conhece no app. Toque em + Vou ver para adicionar.</div><div class="dc-sug">${unicos.map(t=> `<div class="dc-s"><div class="dc-sp" style="background-image:url('${esc(t.imagem_url)}')"><button type="button" class="dc-vou" data-sug="${esc(t.titulo)}">+ Vou ver</button></div><b>${esc(t.titulo)}</b>${t.quem ? `<small>${esc(nomesJuntos(t.quem))}</small>` : ""}</div>`).join("")}</div>` : ""}
-    <div class="dc-acts">${lista.length > 3 ? `<button type="button" class="dc-link o" data-sug-outras>↻ Outras sugestões</button>` : ""}<button type="button" class="btn btn-primary dc-buscar" data-dc-buscar>+ Buscar e adicionar um título</button></div></div>`;
-}
-
 /* ---------- desenho ---------- */
 function renderHome(){
   const box = document.getElementById('dirCards');
@@ -102,24 +88,8 @@ function renderHome(){
   document.body.classList.toggle('home-sem-energia', shows.length < MIN_HOME_ENERGIA);
   if(outros || document.body.dataset.tab !== "catalogo" && document.body.dataset.tab){ box.style.display = "none"; return; }
   let html = "";
-  const dono = profile?.papel === "dono" || !perfisAtivos;
-  const onboarding = !dono && shows.length > 0 && shows.length < MIN_TITULOS;
-  document.body.classList.toggle('onboarding', onboarding);
-  if(totalAnterior !== null && totalAnterior < MIN_TITULOS && shows.length >= MIN_TITULOS && !dono){
-    showToast("Pronto! Agora você escolhe pela sua energia", { ms:7000, acao:"Ver", onAcao: ()=> box.scrollIntoView({ behavior:"smooth", block:"start" }) });
-  }
-  totalAnterior = shows.length;
-  if(onboarding){
-    if(sugIniciais === null && !sugCarregando) carregarSugestoes();
-    html = `<div class="dc-wrap one">${cartaoComece()}</div>`;
-  }else if(!cont.length && !fila){
-    if(sugIniciais === null && !sugCarregando) carregarSugestoes();
-    const vazio = !shows.length;
-    // catálogo vazio sem sugestões: fica a tela de primeiro acesso de sempre
-    if(vazio && !(sugIniciais && sugIniciais.length)){ box.style.display = "none"; return; }
-    html = `<div class="dc-wrap one">${cartaoComece()}</div>`;
-    if(vazio){ const fr = document.getElementById('firstRunState'); if(fr) fr.style.display = "none"; }
-  }else if(cont.length && fila){
+  if(!cont.length && !fila){ box.style.display = "none"; return; }   // começo e lista vazia: a tela Hoje cuida (comeco.js)
+  if(cont.length && fila){
     html = `<div class="dc-wrap">${cartaoContinuar(cont[0], false)}${cartaoNovo(titulosNovo()[idxNovo % Math.max(1, titulosNovo().length)] || null, false)}</div>`;
   }else if(fila){
     html = `<div class="dc-wrap one">${cartaoNovo(titulosNovo()[idxNovo % Math.max(1, titulosNovo().length)] || null, true)}</div>`;
@@ -132,33 +102,6 @@ function renderHome(){
 const _aoRenderHome = aoRenderCatalogo;
 aoRenderCatalogo = function(list){ _aoRenderHome(list); renderHome(); };
 
-/* ---------- sugestões para quem começa ---------- */
-async function carregarSugestoes(){
-  sugCarregando = true;
-  try{
-    let r = await sb.rpc('sugestoes_comeco');
-    if(r.error) r = await sb.rpc('sugestoes_iniciais');   // reserva: só o catálogo do dono
-    sugIniciais = r.error ? [] : (r.data || []);
-  }catch(e){ sugIniciais = []; }
-  sugCarregando = false;
-  renderHome();
-}
-async function adicionarSugestao(titulo, btn){
-  const t = (sugIniciais || []).find(x=> x.titulo === titulo); if(!t) return;
-  if(btn) btn.disabled = true;
-  const row = toRow({ titulo: t.titulo, genero: t.genero, vibe: t.vibe, resumo: t.resumo, status: "Quero assistir", tipo: t.tipo, carga: t.carga,
-    streaming: t.streaming, duracao: t.duracao, imagem: t.imagem_url, ano: t.ano, tmdbId: t.tmdb_id, tmdbMedia: t.tmdb_media });
-  const { data, error } = await sb.from('titles').insert(row).select().single();
-  if(error){ console.error(error); showToast("Não consegui adicionar agora"); if(btn) btn.disabled = false; return; }
-  shows.push(fromRow(data));
-  sugIniciais = sugIniciais.filter(x=> x.titulo !== titulo);
-  render();
-  showToast(`${t.titulo} entrou no seu catálogo`, { acao:"Desfazer", ms:6000, onAcao: async ()=>{
-    const { error: e2 } = await sb.from('titles').delete().eq('id', data.id).eq('user_id', currentUser.id);
-    if(!e2){ shows = shows.filter(x=> x.id !== data.id); sugIniciais = null; render(); showToast("Pronto, tirei do seu catálogo"); } else showToast("Não consegui desfazer");
-  } });
-}
-
 /* ---------- cliques ---------- */
 document.getElementById('dirCards').addEventListener('click', e=>{
   const en = e.target.closest('[data-e]');
@@ -166,9 +109,6 @@ document.getElementById('dirCards').addEventListener('click', e=>{
   if(e.target.closest('[data-dc-outra]')){ idxNovo++; renderHome(); return; }
   const td = e.target.closest('[data-dc-todos]');
   if(td){ setStatusFilter(td.dataset.dcTodos); document.getElementById('resultsBar').scrollIntoView({ behavior:"smooth", block:"start" }); return; }
-  const sug = e.target.closest('[data-sug]'); if(sug){ adicionarSugestao(sug.dataset.sug, sug); return; }
-  if(e.target.closest('[data-sug-outras]')){ sugIdx += 3; renderHome(); return; }
-  if(e.target.closest('[data-dc-buscar]')){ document.getElementById('btnAdd').click(); return; }
   const ab = e.target.closest('[data-dc-abrir]');
   if(ab){ const s = shows.find(x=> x.id === ab.dataset.dcAbrir); if(s) abrirFicha(s, ab); }
 });

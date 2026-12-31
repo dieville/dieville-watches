@@ -21,9 +21,7 @@ function renderFiltrosAtivos(){
 }
 document.addEventListener('click', e=>{
   const mu = e.target.closest('#chipsStatus [data-muito]');
-  if(mu){ const on = !filters.muito; filters.status = on ? "Quero assistir" : "all"; filters.muito = on;
-    document.querySelectorAll('.pill[data-status]').forEach(b=> b.classList.toggle('active', !on && b.dataset.status === "all"));
-    render(); return; }
+  if(mu){ medir("filtro_quero_muito"); filtrarQueroMuito(!filters.muito); return; }
   const fx = e.target.closest('[data-fx]');
   if(fx){ const k = fx.dataset.fx;
     if(k === "tudo"){ resetFilters(); viewingListId = null; render(); return; }

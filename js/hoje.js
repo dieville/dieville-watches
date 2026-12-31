@@ -32,11 +32,12 @@ function faixaHTML(){
   const n = st=> shows.filter(s=> s.status === st).length;
   const muito = shows.filter(s=> s.queroMuito && s.status === "Quero assistir").length;
   const capas = shows.filter(s=> s.imagem).slice(0, 18);
-  const bloco = (ico, num, rot, quick)=> `<button type="button" class="hj-bl" data-hj-quick="${quick}"><span class="hj-n">${ico}${num}</span><span class="hj-r">${rot}</span></button>`;
-  return `<div class="hj-faixa">
+  const bloco = (ico, num, rot, quick)=> !num ? "" : `<button type="button" class="hj-bl" data-hj-quick="${quick}"><span class="hj-n">${ico}${num}</span><span class="hj-r">${rot}</span></button>`;
+  const blocos = [bloco(ICO.play, n("Assistindo"), "assistindo", "Assistindo"), bloco(ICO.marca, n("Quero assistir"), "quero ver", "Quero assistir"), bloco(ICO.cor, muito, "quero muito", "muito")].filter(Boolean);
+  return `<div class="hj-faixa ${blocos.length ? "" : "sem"}">
     <div class="hj-mural" aria-hidden="true">${capas.map(s=> `<i style="${capaDe(s)}"></i>`).join("")}</div>
     <div class="hj-sobre">${avisoAmigos()}<button type="button" class="hj-fb" data-hj-fb aria-label="Enviar feedback" title="Enviar feedback"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9 11h6M9 14h4"/></svg></button></div>
-    <div class="hj-blocos">${bloco(ICO.play, n("Assistindo"), "assistindo", "Assistindo")}${bloco(ICO.marca, n("Quero assistir"), "quero ver", "Quero assistir")}${bloco(ICO.cor, muito, "quero muito", "muito")}</div>
+    ${blocos.length ? `<div class="hj-blocos" style="grid-template-columns:repeat(${blocos.length},1fr)">${blocos.join("")}</div>` : ""}
   </div>`;
 }
 function avisoAmigos(){
@@ -50,63 +51,51 @@ function avisoAmigos(){
 }
 function perguntaHTML(e){
   const op = (lista, chave)=> lista.map(([v, t])=> `<button type="button" role="radio" aria-checked="${e[chave] === v}" class="${e[chave] === v ? "on" : ""}" data-hj-${chave}="${v}">${t}</button>`).join("");
-  return `<div class="hj-card"><h2 class="hj-q" id="hjQ">O que combina com hoje?</h2>
+  if(perguntaFechada()) return `<div class="hj-card">${cabecaPergunta(true, "Toque para abrir")}</div>`;
+  return `<div class="hj-card">${cabecaPergunta(false)}
     <div class="hj-lab" id="hjE">Como você está</div><div class="hj-ops" role="radiogroup" aria-labelledby="hjE">${op(ENERGIAS, "energia")}</div>
     <div class="hj-lab" id="hjT">Quanto tempo você tem</div><div class="hj-ops" role="radiogroup" aria-labelledby="hjT">${op(TEMPOS, "tempo")}</div>
-    <div class="hj-dica">Conta um episódio ou o filme inteiro.</div>
+    <div class="hj-dica">Conta um episódio ou o filme inteiro. ${(SUG.amigos || []).length ? "Procuro na sua lista e na dos seus amigos." : ""}</div>
     <button type="button" class="btn btn-primary hj-ver" data-hj-ver ${e.energia && e.tempo ? "" : "disabled"}>${e.energia && e.tempo ? "Ver sugestões" : !e.energia && !e.tempo ? "Escolha como você está e o tempo" : !e.energia ? "Escolha como você está" : "Escolha quanto tempo você tem"}</button></div>`;
 }
-function respostaHTML(e){
-  const lista = candidatos(e);
-  const rot = `${ENERGIAS.find(x=> x[0] === e.energia)[1]} · ${TEMPOS.find(x=> x[0] === e.tempo)[1]}`;
-  const mudar = `<button type="button" class="dc-link" data-hj-mudar>Mudar</button>`;
-  if(!lista.length) return `<div class="hj-card"><div class="hj-top"><span class="hj-ey">Para hoje · ${rot}</span>${mudar}</div>
-    <p class="hj-vazio">Nada em Quero ver combina com isso. Tente outro tempo ou energia, ou reveja um favorito.</p>${favoritoHTML(e)}</div>`;
-  const p = lista[hojeIdx % lista.length], outras = lista.filter(s=> s !== p).slice(0, 3);
-  const meta = [p.tipo || "Série", minutos(p) ? `${minutos(p)} min` : "", cargaEmoji(p.carga).replace(/<svg[\s\S]*?<\/svg>\s*/, "")].filter(Boolean).join(" · ");
-  return `<div class="hj-card"><div class="hj-top"><span class="hj-ey">Para hoje · ${rot}</span>${mudar}</div>
-    <div class="hj-pick" data-dc-abrir="${p.id}" tabindex="0" role="button" aria-label="${esc(p.titulo)}: ver ficha">
-      <div class="hj-po" style="${capaDe(p)}"></div>
-      <div><div class="hj-tt">${esc(p.titulo)}</div><div class="hj-mt">${esc(meta)}</div>${p.queroMuito ? `<div class="hj-mt hj-muito">Você quer muito</div>` : ""}</div></div>
-    ${outras.length ? `<div class="hj-lab">Outras ${outras.length}</div><div class="hj-outras">${outras.map(s=> `<button type="button" class="hj-o" data-dc-abrir="${s.id}" aria-label="${esc(s.titulo)}"><i style="${capaDe(s)}"></i><span>${esc(s.titulo)}</span></button>`).join("")}</div>` : ""}
-    ${lista.length > 1 ? `<button type="button" class="dc-link o" data-hj-outra>↻ Outra para hoje</button>` : ""}
-    ${favoritoHTML(e)}</div>`;
-}
+/* A resposta nunca é "nada": primeiro o que é da pessoa, depois amigos, parecidos e em alta, sempre com a origem escrita (31/12) */
+const FONTE_TXT = { amigo:"", parecido:"Parecidos com o que você colocou", alta:"Em alta esta semana" };
 function respostaCompacta(e){
-  const lista = candidatos(e);
+  const lista = candidatos(e), fechado = perguntaFechada();
   const rot = `${ENERGIAS.find(x=> x[0] === e.energia)[1]} · ${TEMPOS.find(x=> x[0] === e.tempo)[1].toLowerCase()}`;
-  const fav = shows.filter(s=> s.status === "Concluída" && (s.minhaNota || 0) >= 4 && combina(s, e));
-  const f = fav.length ? fav[new Date().getDate() % fav.length] : null;
   const ini = lista.length ? hojeIdx % lista.length : 0;
-  const escolha = [...lista.slice(ini), ...lista.slice(0, ini)].slice(0, 6);
+  const escolha = [...lista.slice(ini), ...lista.slice(0, ini)].slice(0, MAX_SUG);
+  const falta = MAX_SUG - escolha.length, todas = falta ? sugestoesPara(e, 60) : [];
+  const giro = todas.length > falta ? hojeIdx % todas.length : 0;
+  const sug = [...todas.slice(giro), ...todas.slice(0, giro)].slice(0, falta);
   const capa = (s, rot2)=> `<button type="button" class="hj-c" data-dc-abrir="${s.id}" aria-label="${esc(s.titulo)}"><i style="${capaDe(s)}">${s.queroMuito ? `<span class="tl-selo">Quero muito</span>` : ""}</i><b>${esc(s.titulo)}</b><small>${rot2}</small></button>`;
   const meta = s=> [s.tipo || "Série", minutos(s) ? `${minutos(s)} min` : ""].filter(Boolean).join(" · ");
-  return `<section class="hj-cx" aria-label="Para hoje: ${rot}"><div class="hj-bar"><span class="hj-ey">Para hoje</span><span class="hj-bar-t">${rot}</span><button type="button" class="dc-link" data-hj-mudar>Mudar</button></div>
-    ${escolha.length ? `<div class="hj-fila">${escolha.map(s=> capa(s, meta(s))).join("")}</div>${lista.length > escolha.length ? `<button type="button" class="dc-link o" data-hj-outra>Outras para hoje</button>` : ""}`
-      : `<p class="hj-vazio">Nada em Quero ver combina com isso. Toque em Mudar e tente outro tempo ou energia.</p>`}</section>`;
+  const grupos = [];
+  sug.forEach(t=>{ const nome = t.fonte === "amigo" ? `Da lista de ${juntar(t.quem) || "um amigo"}` : FONTE_TXT[t.fonte]; let g = grupos.find(x=> x.nome === nome); if(!g){ g = { nome, l:[] }; grupos.push(g); } g.l.push(t); });
+  const n = escolha.length + sug.length, buscando = SUG.carregando || faltaBuscar(e);
+  if(sug.some(t=> t.fonte === "amigo")) medir("sugestao_amigo_vista");
+  let corpo = "";
+  if(escolha.length) corpo += `${grupos.length ? `<h3 class="hj-gr">Da sua lista</h3>` : ""}<div class="hj-fila">${escolha.map(s=> capa(s, meta(s))).join("")}</div>`;
+  corpo += grupos.map(g=> `<h3 class="hj-gr">${esc(g.nome)}</h3>${g.l.map(linhaSug).join("")}`).join("");
+  if(SUG.deAntes && grupos.length) corpo += `<p class="cm-p">Sem internet: estas são de antes.</p>`;
+  if(!n && buscando) corpo += `<p class="cm-p" role="status">Buscando sugestões</p>`;
+  else if(!n){   // nada cabe nem fora da lista: mostra o mais perto, dizendo que é o mais perto
+    const perto = [...shows.filter(s=> s.status === "Quero assistir")].sort((a, b)=> (cargaKey(a.carga) === "baixa" ? 0 : 1) - (cargaKey(b.carga) === "baixa" ? 0 : 1) || (minutos(a) || 999) - (minutos(b) || 999)).slice(0, 3);
+    const fora = sugestoesPara(null, 60).sort((a, b)=> (minutos(a) || 999) - (minutos(b) || 999)).slice(0, 3);
+    corpo += perto.length ? `<h3 class="hj-gr">Nada cabe exatamente. O mais perto da sua lista</h3><div class="hj-fila">${perto.map(s=> capa(s, meta(s))).join("")}</div>`
+      : fora.length ? `<h3 class="hj-gr">Nada cabe exatamente. O mais perto disso</h3>${fora.map(linhaSug).join("")}` : `<p class="cm-p">Não consegui trazer sugestões agora. Confira a internet e tente de novo.</p><button type="button" class="btn btn-ghost" data-cm-denovo>Tentar de novo</button>`;
+  }
+  return `<section class="hj-cx" aria-labelledby="hjQ">${cabecaPergunta(fechado, `${rot}${n ? ` · ${plural(n, "sugestão", "sugestões")}` : ""}`)}
+    ${fechado ? "" : `<div id="hjCorpo"><div class="hj-bar"><span class="hj-bar-t">${rot}</span><button type="button" class="dc-link" data-hj-mudar>Mudar</button></div>${corpo}${lista.length > escolha.length || todas.length > sug.length ? `<button type="button" class="dc-link o" data-hj-outra>Outras para hoje</button>` : ""}</div>`}</section>`;
 }
-function favoritoHTML(e){
-  const fav = shows.filter(s=> s.status === "Concluída" && (s.minhaNota || 0) >= 4 && combina(s, e));
-  if(!fav.length) return "";
-  const f = fav[new Date().getDate() % fav.length];
-  return `<button type="button" class="hj-fav" data-dc-abrir="${f.id}"><i style="${capaDe(f)}"></i><span><small>Rever um favorito</small><b>${esc(f.titulo)}</b></span></button>`;
-}
+/* Recolher (31/12): o bloco nunca some, só fecha, e o aparelho lembra como a pessoa deixou */
+const perguntaFechada = ()=> !!lerLS2('tw-pergunta-fechada', false);
+const cabecaPergunta = (fechado, resumo)=> `<h2 class="hj-q hj-rec"><button type="button" id="hjQ" data-hj-rec aria-expanded="${!fechado}"><span>O que combina com hoje?${fechado && resumo ? `<small>${resumo}</small>` : ""}</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${fechado ? "M6 9l6 6 6-6" : "M6 15l6-6 6 6"}"/></svg></button></h2>`;
 function continuarHTML(max){
   const cont = typeof titulosContinuar === "function" ? titulosContinuar() : [];
   if(!cont.length) return "";
   return `<div class="hj-sec"><h2 class="hj-h">Continuar ${cont.length > (max || 3) ? `<button type="button" class="dc-link" data-hj-quick="Assistindo">Ver todos (${cont.length})</button>` : ""}</h2><div class="hj-cont">${cont.slice(0, max || 8).map(s=>
     `<div class="hj-cw"><button type="button" class="hj-c" data-dc-abrir="${s.id}" aria-label="Continuar ${esc(s.titulo)}"><i style="${capaDe(s)}">${typeof seloCapa === "function" ? seloCapa(s) : ""}</i><b>${esc(s.titulo)}</b><small>${s.tipo === "Filme" ? "Filme" : s.episodio ? `T${s.temporada || 1} · E${s.episodio}` : "Onde parou?"}</small></button></div>`).join("")}</div></div>`;
-}
-function vazioHTML(){
-  const n = shows.length, falta = MIN_HOME_ENERGIA - n;
-  return `<div class="hj-vz"><h2 class="hj-vz-h">Me conte ${MIN_HOME_ENERGIA} títulos e eu começo a sugerir</h2>
-    <p>Toda noite eu pergunto como você está e quanto tempo tem, e trago o que combina da sua lista.</p>
-    <div class="hj-vz-bar" role="img" aria-label="${n} de ${MIN_HOME_ENERGIA} títulos">${Array.from({ length: MIN_HOME_ENERGIA }, (_, i)=> `<i class="${i < n ? "on" : ""}"></i>`).join("")}</div>
-    <small>${n} de ${MIN_HOME_ENERGIA}${falta > 0 ? ` · faltam ${falta}` : ""}</small>
-    <button type="button" class="btn btn-primary" data-hj-buscar-add><svg class="svc-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Buscar um título</button>
-    <button type="button" class="btn btn-ghost" data-nav-ir="descobrir">Ver o que está em alta</button></div>
-    <h3 class="hj-h">Como funciona a classificação</h3>
-    <div class="hj-vz-cls"><b class="am">Leve</b> dá para ver cansado. <b>Médio</b> pede alguma atenção. <b>Pede foco</b> é para quando você está inteiro. É a mesma para todos, e você pode sugerir outra na ficha do título.</div>`;
 }
 function renderHoje(){
   let box = document.getElementById('hoje');
@@ -114,11 +103,17 @@ function renderHoje(){
     box = document.createElement('section'); box.id = 'hoje'; box.className = 'hoje app-only tab-cat'; box.setAttribute('aria-labelledby', 'hjQ');
     document.getElementById('dirCards').before(box);
   }
-  const outros = filters.status !== "all" || filters.tipo !== "all" || filters.genero !== "all" || filters.onde !== "all" || filters.carga !== "all" || filters.search || viewingListId;
+  const outros = filters.muito || filters.status !== "all" || filters.tipo !== "all" || filters.genero !== "all" || filters.onde !== "all" || filters.carga !== "all" || filters.search || viewingListId;
   const naHome = !document.body.dataset.tab || document.body.dataset.tab === "catalogo";
-  if(!outros && naHome && shows.length < MIN_HOME_ENERGIA && document.body.dataset.mode === "app"){
+  const noApp = document.body.dataset.mode === "app" && !document.body.classList.contains('loading');
+  if(noApp && window._erroCarga && !shows.length){
     document.body.classList.remove('hoje-on'); document.body.classList.add('hoje-vazio');
-    box.innerHTML = vazioHTML(); return;
+    box.innerHTML = `<section class="cx-ds"><h2 class="hj-q" id="hjQ">Não consegui carregar sua lista</h2><p class="cm-p">Ela continua guardada. Confira a internet e tente de novo.</p><button type="button" class="btn btn-primary cm-bt" data-hj-recarregar>Tentar de novo</button></section>`; return;
+  }
+  if(!outros && naHome && noApp && comecoAberto()){
+    document.body.classList.remove('hoje-on'); document.body.classList.add('hoje-vazio');
+    prepararSugestoes(null);
+    box.innerHTML = comecoHTML(); return;
   }
   document.body.classList.remove('hoje-vazio');
   const ativo = !outros && shows.length >= MIN_HOME_ENERGIA && naHome;
@@ -126,6 +121,12 @@ function renderHoje(){
   if(!ativo){ box.innerHTML = ""; return; }
   const e = hojeEstado();
   const assistindo = shows.some(x=> x.status === "Assistindo");
+  const inicio = !e.pronto && shows.filter(x=> x.status === "Quero assistir").length < MAX_SUG;
+  if(noApp && (inicio || e.pronto)) prepararSugestoes(e.pronto ? e : null);
+  if(inicio){
+    const ini = inicioHTML();
+    box.innerHTML = faixaHTML() + `<div class="hj-comeco ${ini ? "" : "um"}">${ini ? `<div class="a">${ini}</div>` : ""}${assistindo ? `<div class="c">${continuarHTML(innerWidth < 700 ? 3 : 6)}</div>` : ""}<div class="b">${perguntaHTML(e)}</div></div>`; return;
+  }
   box.innerHTML = faixaHTML() + (e.pronto ? respostaCompacta(e) + continuarHTML()
     : assistindo ? continuarHTML(innerWidth < 700 ? 3 : 6) + `<div class="hj-grade hj-g1">${perguntaHTML(e)}</div>` : `<div class="hj-grade">${perguntaHTML(e)}${continuarHTML()}</div>`);
 }
@@ -137,6 +138,8 @@ document.addEventListener('click', async e=>{
   const en = t.closest('[data-hj-energia]'), tp = t.closest('[data-hj-tempo]');
   if(en || tp){ if(en) st.energia = en.dataset.hjEnergia; if(tp) st.tempo = tp.dataset.hjTempo; salvarHoje(st); renderHoje(); box.querySelector(en ? `[data-hj-energia="${st.energia}"]` : `[data-hj-tempo="${st.tempo}"]`)?.focus(); return; }
   if(t.closest('[data-hj-ver]')){ st.pronto = true; hojeIdx = 0; salvarHoje(st); renderHoje(); return; }
+  if(t.closest('[data-hj-rec]')){ gravarLS2('tw-pergunta-fechada', !perguntaFechada()); medir(perguntaFechada() ? "pergunta_recolhida" : "pergunta_aberta"); renderHoje(); document.getElementById('hjQ')?.focus({ preventScroll:true }); return; }
+  if(t.closest('[data-hj-recarregar]')){ await Promise.all([loadShows(), loadLists()]); render(); return; }
   if(t.closest('[data-hj-mudar]')){ st.pronto = false; salvarHoje(st); renderHoje(); return; }
   if(t.closest('[data-hj-outra]')){ hojeIdx += 5; renderHoje(); return; }
   if(t.closest('[data-hj-buscar-add]')){ document.getElementById('btnAdd')?.click(); return; }
@@ -151,7 +154,7 @@ document.addEventListener('click', async e=>{
   if(ab){ const s = shows.find(x=> x.id === ab.dataset.dcAbrir); if(s) abrirFicha(s, ab); return; }
   const q = t.closest('[data-hj-quick]');
   if(q){
-    if(q.dataset.hjQuick === "muito"){ setStatusFilter("Quero assistir"); filters.search = ""; }
+    if(q.dataset.hjQuick === "muito") filtrarQueroMuito(true);
     else setStatusFilter(q.dataset.hjQuick);
     document.getElementById('resultsBar')?.scrollIntoView({ behavior:"smooth", block:"start" });
   }

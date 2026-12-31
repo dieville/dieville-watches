@@ -2,7 +2,7 @@
    Bloco "Comunidade" na ficha: quem tem o título, reações, comentários com proteção de spoiler (por status e por episódio),
    moderação mínima (editar, apagar, reportar, silenciar) e fila de reportes para o dono. Depende de sql/comunidade-titulo-01-11.sql. */
 
-const REACOES_T = [{ v:"vou_ver", ic:"📌", t:"Vou ver" }, { v:"ja_vi", ic:"✅", t:"Já vi" }, { v:"amei", ic:"❤️", t:"Amei" }, { v:"nao_curti", ic:"👎", t:"Não curti" }];
+const REACOES_T = [{ v:"vou_ver", ic:"📌", t:"Quero ver" }, { v:"ja_vi", ic:"✅", t:"Já vi" }, { v:"amei", ic:"❤️", t:"Amei" }, { v:"nao_curti", ic:"👎", t:"Não curti" }];
 const ERROS_COM = {
   texto_vazio: "Escreva algo antes de enviar.", texto_longo: "O comentário passa de 280 caracteres.",
   link_proibido: "Links não são permitidos nos comentários.", muito_rapido: "Calma, muitos comentários em pouco tempo. Tente de novo em um minuto.",

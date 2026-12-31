@@ -64,8 +64,7 @@ document.addEventListener('click', e=>{
   else if(q('[data-nv-curtir]')) medir("amigos_curtida");
   else if(q('[data-nv-com]')) medir("amigos_comentar");
   else if(q('[data-nv-vou]')) medir("amigos_vou_ver");
-  else if(q('[data-dga]')) medir("descobrir_atalho");
-  else if(q('[data-dgt]')) medir("descobrir_tipo");
+  else if(q('[data-dgf]')) medir("descobrir_filtro");
   else if(q('#dgFiltros')) medir("descobrir_filtros");
   else if(q('[data-sl-ver], [data-ls-ver]')) medir("lista_aberta");
   else if(q('[data-ls-nova], #btnNovaLista, .sl-nova, .sl-vz')) medir("lista_nova");

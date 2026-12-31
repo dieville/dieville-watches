@@ -8,7 +8,7 @@ let retornoVistoAntes = null;
 
 const lerLS = (k, def)=>{ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; }catch(e){ return def; } };
 const gravarLS = (k, v)=>{ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
-const hojeISO = ()=> new Date().toISOString().slice(0,10);
+const hojeISO = ()=> diaLocal();
 const diasAte = d=> Math.round((new Date(d + "T12:00:00") - new Date(hojeISO() + "T12:00:00")) / 864e5);
 const dataBR = d=> d ? d.slice(8,10) + "/" + d.slice(5,7) : "";
 
@@ -28,9 +28,11 @@ function fraseRetorno(r){
   return r.tipo === "curtida" ? `<svg class="svc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg> <b>${esc(r.nome)}</b> curtiu ${alvo}` : `<svg class="svc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg> <b>${esc(r.nome)}</b> em ${esc(r.titulo)}: "${esc(r.texto)}"`;
 }
 function capa(url, titulo){ return url ? `background-image:url('${esc(url)}')` : `background:${posterGradient(titulo || "")}`; }
-function botoesNovidade(a){
-  const jaTem = a._vou || (typeof shows !== "undefined" && shows.some(s=> s.titulo === a.titulo));
-  const vou = a.title_id && a.tipo !== "lista" ? (jaTem ? `<span class="rxn ok"><svg class="svc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg> Na sua lista</span>` : `<button type="button" class="rxn" data-nv-vou="${a.id}"><svg class="svc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v17l-6-4-6 4z"/></svg> Vou ver</button>`) : "";
+/* o código do título vem na atividade quando o banco manda; sem ele, vale o nome */
+const tituloAtividade = a=> ({ titulo:a.titulo, tmdbId:a.tmdb_id ?? null, tmdbMedia:a.tmdb_media || null });
+function botoesNovidade(a, semVer = false){
+  const jaTem = a._vou || !!meuTitulo(tituloAtividade(a));
+  const vou = !semVer && a.title_id && a.tipo !== "lista" ? (jaTem ? `<span class="rxn ok"><svg class="svc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg> Na sua lista</span>` : `<button type="button" class="rxn" data-nv-vou="${a.id}"><svg class="svc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v17l-6-4-6 4z"/></svg> Quero ver</button>`) : "";
   const abrir = a.tipo === "lista" && a.list_id ? `<a class="rxn" href="${location.pathname}?lista=${a.list_id}">Abrir lista</a>` : "";
   return `<div class="nv-rx">${vou}${abrir}
     <button type="button" class="rxn ${a.eu_curti ? "on" : ""}" data-nv-curtir="${a.id}" aria-pressed="${a.eu_curti}" aria-label="Curtir"><svg class="svc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>${a.curtidas ? ` ${a.curtidas}` : ""}</button>
@@ -71,7 +73,7 @@ function cartaoFaixa(it){
   }
   if(it.k === "vinc"){
     return `<div class="nc tv" data-nv-conferir tabindex="0" role="button" aria-label="Conferir ${it.n} títulos">
-      <div class="po" style="display:grid;place-items:center;font-size:22px;background:#1b2c44;color:#facc15"><svg class="svc-ic" viewBox="0 0 24 24" aria-hidden="true" style="width:22px;height:22px"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></div>
+      <div class="po" style="display:grid;place-items:center;font-size:22px;background:#1b2c44;color:#f0ce63"><svg class="svc-ic" viewBox="0 0 24 24" aria-hidden="true" style="width:22px;height:22px"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></div>
       <div class="t"><span class="ntag tv">📺 SEUS TÍTULOS</span><div>Confere ${plural(it.n, "título", "títulos")} para ativar ano e avisos de temporada</div><small>Um toque em cada capa certa</small>
         <div class="nv-rx"><button type="button" class="rxn pri" data-nv-conferir>Conferir</button></div></div></div>`;
   }
@@ -270,7 +272,8 @@ document.addEventListener('click', async e=>{
     if(!data?.ok){ if(data?.motivo === "ja_tem") atualizarItem(vou.dataset.nvVou, x=>{ x._vou = true; }); showToast(data?.motivo === "ja_tem" ? "Esse título já está no seu catálogo" : "Esse título não está mais disponível"); return; }
     atualizarItem(vou.dataset.nvVou, x=>{ x._vou = true; });
     await loadShows(); render();
-    showToast("Adicionado ao seu catálogo em Quero ver", { acao:"Desfazer", ms:6000, onAcao: async ()=>{
+    medir("titulo_adicionado"); medir("adicionado_amigos");
+    showToast(`${novFeed.find(x=> x.id === vou.dataset.nvVou)?.titulo || "Título"} entrou em Quero ver`, { acao:"Desfazer", ms:6000, onAcao: async ()=>{
       await sb.from('titles').delete().eq('id', data.id).eq('user_id', currentUser.id);
       shows = shows.filter(s=> s.id !== data.id); render(); atualizarItem(vou.dataset.nvVou, x=>{ x._vou = false; }); showToast("Removido do seu catálogo");
     } });

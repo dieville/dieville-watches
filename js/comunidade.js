@@ -1,7 +1,7 @@
 /* The Watchlist: Fase 3, comunidade (amigos, atividade, reações e comentários nas listas) */
 
 const REACOES = [
-  { v:"vou_ver", ic:"📌", txt:"Vou ver", um:"vai ver", varios:"vão ver" },
+  { v:"vou_ver", ic:"📌", txt:"Quero ver", um:"quer ver", varios:"querem ver" },
   { v:"ja_vi", ic:"✅", txt:"Já vi", um:"já viu", varios:"já viram" },
   { v:"amei", ic:"❤️", txt:"Amei", um:"amou", varios:"amaram" },
   { v:"nao_curti", ic:"👎", txt:"Não curti", um:"não curtiu", varios:"não curtiram" }
