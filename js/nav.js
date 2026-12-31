@@ -51,7 +51,7 @@ document.addEventListener('click', e=>{
     if(filtrosAtivos() || viewingListId){ resetFilters(); viewingListId = null; render(); }
     window.scrollTo({ top:0, behavior:"smooth" });
   }else{
-    const alvo = document.querySelector('.filter-box') || document.getElementById('resultsBar');
+    const alvo = document.body.classList.contains('hoje-vazio') ? document.getElementById('cmSeus') || document.getElementById('cmLis') : document.querySelector('.filter-box') || document.getElementById('resultsBar');   // no começo a lista são os títulos já colocados
     alvo?.scrollIntoView({ behavior:"smooth", block:"start" });
   }
   setTimeout(marcarNav, 450);

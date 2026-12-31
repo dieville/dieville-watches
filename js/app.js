@@ -40,6 +40,8 @@ function resizeImage(file){
   });
 }
 
+/* dia no relógio da pessoa: toISOString vira o dia às 21h no Brasil */
+const diaLocal = (d = new Date())=> `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const norm = t => (t||"").trim().toLowerCase();
 
 /* ---------- conversão entre o app e as tabelas do Supabase ---------- */
@@ -68,7 +70,8 @@ function listFromRow(r){ return { id: r.id, nome: r.nome, showIds: r.show_ids ||
 
 async function loadShows(){
   const { data, error } = await sb.from('titles').select('*').eq('user_id', currentUser.id).order('titulo');
-  if(error){ console.error(error); showToast("Não consegui carregar seus títulos"); shows = []; return; }
+  if(error){ console.error(error); showToast("Não consegui carregar seus títulos"); window._erroCarga = true; return; }   // sem rede, fica o que já estava na tela
+  window._erroCarga = false;
   shows = data.map(fromRow);
   await aplicarClassificacao(shows);
 }
@@ -751,7 +754,7 @@ function openModal(show, origin){
   showDup(null);
   currentId = show ? show.id : null;
   document.getElementById('chipCarga').classList.remove('invalid');
-  document.getElementById('modalTitle').textContent = show ? "Editar título" : "Novo título";
+  document.getElementById('modalTitle').textContent = show ? "Editar título" : "Adicionar título";
   document.getElementById('btnDelete').style.display = show ? "inline-block" : "none";
   document.getElementById('fTitulo').value = show?.titulo || "";
   document.getElementById('fGenero').value = show?.genero || "";
@@ -927,7 +930,7 @@ async function importBackup(backup){
   showToast(falhas ? `Backup importado com ${falhas} falha(s)` : `Backup importado (${shows.length} títulos)`);
 }
 
-// opts: { acao: "Texto", onAcao: fn, ms: 5000 }. Mensagens de erro ganham "Avisar o Dieville" quando dá para enviar feedback.
+// Componente Aviso do The DS. opts: { acao: "Texto", onAcao: fn, ms }. Mensagens de erro ganham "Avisar o Dieville" quando dá para enviar feedback.
 let toastTimer = null;
 function showToast(msg, opts = {}){
   const t = document.getElementById('toast');
@@ -935,20 +938,19 @@ function showToast(msg, opts = {}){
   if(!opts.acao && ehErro && typeof abrirFeedback === "function" && profile?.status === "aprovado" && document.body.dataset.mode === "app"){
     opts = { acao: "Avisar o Dieville", onAcao: ()=> abrirFeedback({ tipo: "erro", texto: `Apareceu a mensagem: "${msg}"` }), ms: 6000 };
   }
+  const fecha = ()=>{ t.classList.remove('show', 'has-act'); document.body.classList.remove('com-aviso'); };
   t.innerHTML = "";
-  t.appendChild(document.createTextNode(msg));
+  const tx = document.createElement('span'); tx.textContent = msg; t.appendChild(tx);
+  t.classList.toggle('has-act', !!opts.acao);
   if(opts.acao){
     const b = document.createElement('button');
     b.className = "toast-act"; b.type = "button"; b.textContent = opts.acao;
-    b.onclick = ()=>{ t.classList.remove('show', 'has-act'); opts.onAcao && opts.onAcao(); };
+    b.onclick = ()=>{ fecha(); opts.onAcao && opts.onAcao(); };
     t.appendChild(b);
-    t.classList.add('has-act');
-  }else{
-    t.classList.remove('has-act');
   }
-  t.classList.add('show');
+  t.classList.add('show'); document.body.classList.add('com-aviso');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(()=> t.classList.remove('show', 'has-act'), opts.ms || (opts.acao ? 5000 : 1800));
+  toastTimer = setTimeout(fecha, Math.max(opts.ms || 0, 8000));   // The DS: o aviso some em 8 segundos
 }
 
 document.getElementById('btnSave').onclick = async ()=>{
@@ -1127,7 +1129,7 @@ async function tmdbFind(titulo, tipo){
 const PROVEDORES = [["netflix","Netflix"],["hbo","Max"],["max","Max"],["disney","Disney+"],["globoplay","Globoplay"],["apple tv","Apple TV+"],["star+","Star+"],["star plus","Star+"],["paramount","Paramount+"],["crunchyroll","Crunchyroll"],["prime video","Prime Video"],["amazon","Prime Video"]];
 const GENERO_PT = { "Sci-Fi & Fantasy":"Ficção científica / Fantasia", "Action & Adventure":"Ação / Aventura", "Ação e Aventura":"Ação / Aventura", "War & Politics":"Guerra / Política", "Guerra e Política":"Guerra / Política", "Thriller":"Suspense", "Ficção científica":"Ficção científica" };
 
-async function tmdbDetails(item){
+async function tmdbDetails(item, { comImdb = false } = {}){
   const d = await tmdbGet(`${item.media}/${item.id}`, { append_to_response:"external_ids,watch/providers" });
   let resumo = d.overview || "";
   if(!resumo){ try{ resumo = (await tmdbGet(`${item.media}/${item.id}`, { language:"en-US" })).overview || ""; }catch(e){} }
@@ -1141,7 +1143,7 @@ async function tmdbDetails(item){
   const anime = item.media === "tv" && (d.genres || []).some(g=> g.id === 16) && paises.includes("JP");
   let nota = null, notaSrc = null;
   const imdbId = d.imdb_id || d.external_ids?.imdb_id;
-  if(OMDB_KEY && imdbId){
+  if(comImdb && OMDB_KEY && imdbId){
     try{
       const o = await fetch(`https://www.omdbapi.com/?i=${imdbId}&apikey=${encodeURIComponent(OMDB_KEY)}`).then(r=> r.json());
       if(o.imdbRating && o.imdbRating !== "N/A"){ nota = Number(o.imdbRating); notaSrc = "IMDB"; }
@@ -1166,7 +1168,7 @@ async function tmdbDetails(item){
 const semAcento = t => (t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 const GENERO_REGRAS = [
   ["scifi", /sci|ficcao/], ["fantasia", /fantas/], ["suspense", /thriller|suspense|espionag/], ["historico", /histor|epoca/],
-  ["guerra", /guerra|war\b/], ["politico", /politic/], ["acao", /acao|action/], ["aventura", /aventura|adventure/],
+  ["guerra", /guerra|war\b/], ["politico", /politic/], ["acao", /\bacao|action/], ["aventura", /aventura|adventure/],
   ["animacao", /anima/], ["comedia", /comedia|comedy|sitcom/], ["terror", /terror|horror/], ["misterio", /misterio|investiga|whodunit/],
   ["crime", /crime|policial|mafia/], ["drama", /drama/], ["romance", /romance|romant/], ["familia", /familia|kids|infantil/],
   ["documentario", /document/], ["faroeste", /faroeste|western/], ["superheroi", /super-?heroi|marvel/], ["psicologico", /psicolog/]
@@ -1336,15 +1338,7 @@ async function runLookup(){
     if(document.getElementById('lookupQ').value.trim() !== q) return;
     const filtrados = tipo === "Anime" ? res.filter(r=> r.anime).concat(res.filter(r=> !r.anime)) : res;
     if(!filtrados.length){ box.innerHTML = `<div class="note">Nada encontrado. Tente o nome original, em inglês, ou preencha manualmente.</div>`; return; }
-    renderResults(box, filtrados, async item=>{
-      box.innerHTML = `<div class="note">Carregando dados de "${esc(item.nome)}"…</div>`;
-      try{
-        const d = await tmdbDetails(item);
-        showLookup(false);
-        aplicarDados(d, false);
-        document.getElementById('fTitulo').focus();
-      }catch(err){ box.innerHTML = `<div class="note">Não consegui carregar: ${err.message}</div>`; }
-    }, true);
+    buscaAtual = filtrados; pintarBusca();
   }catch(err){ box.innerHTML = `<div class="note">Não consegui buscar: ${err.message}</div>`; }
 }
 document.getElementById('lookupQ').addEventListener('input', e=>{ document.getElementById('btnClearLookup').classList.toggle('show', !!e.target.value); clearTimeout(lookupTimer); lookupTimer = setTimeout(runLookup, 350); });
@@ -1375,7 +1369,7 @@ document.getElementById('btnCompleteTmdb').onclick = async ()=>{
     renderResults(box.querySelector('.lookup-res'), res, async item=>{
       box.innerHTML = `<div class="tmdb-note">Completando…</div>`;
       try{
-        const d = await tmdbDetails(item);
+        const d = await tmdbDetails(item, { comImdb:true });
         fechar();
         aplicarDados(d, true);
         overlay.querySelector('.modal').scrollTo({ top:0, behavior:"smooth" });
@@ -1419,7 +1413,7 @@ document.getElementById('btnBulkCovers').onclick = async ()=>{
     try{
       const item = (await tmdbFind(s.titulo, s.tipo))[0];
       if(!item){ semResultado.push(s.titulo); continue; }
-      const d = await tmdbDetails(item);
+      const d = await tmdbDetails(item, { comImdb:true });
       const up = {};
       if(!s.tmdbId && !shows.some(x=> x.tmdbId === item.id && x.tmdbMedia === item.media)){ up.tmdb_id = item.id; up.tmdb_media = item.media; }
       if(!s.imagem && d.poster){ up.imagem_url = d.poster; up.imagem_path = null; }

@@ -9,21 +9,25 @@ function temporadasDe(s){
   try{ const c = JSON.parse(localStorage.getItem('dw-temps') || "{}"); if(c[s.id]) return plural(c[s.id], "temporada", "temporadas"); }catch(e){}
   return "";
 }
-const SITUACAO = { "Returning Series":"Em produção", "In Production":"Em produção", "Planned":"Anunciada", "Ended":"Encerrada", "Canceled":"Cancelada", "Released":"Lançado", "Post Production":"Em finalização" };
+const SITUACAO = { "Returning Series":"Em produção", "In Production":"Em produção", "Planned":"Anunciada", "Ended":"Encerrada", "Canceled":"Cancelada", "Post Production":"Em finalização" };
 const fxDet = {};
 async function buscarTemporadas(s){
   if(!s.tmdbId || !TMDB_KEY) return;
   const media = s.tmdbMedia || (s.tipo === "Filme" ? "movie" : "tv");
   try{
-    const d = fxDet[media + s.tmdbId] || (fxDet[media + s.tmdbId] = await tmdbGet(`${media}/${s.tmdbId}`, { append_to_response: media === "tv" ? "credits,content_ratings" : "credits,release_dates" }));
+    const d = fxDet[media + s.tmdbId] || (fxDet[media + s.tmdbId] = await tmdbGet(`${media}/${s.tmdbId}`, { append_to_response: media === "tv" ? "credits,content_ratings,videos" : "credits,release_dates,watch/providers,videos" }));
     if(fichaAtual?.id !== s.id) return;
-    if(d.number_of_seasons){ const c = JSON.parse(localStorage.getItem('dw-temps') || "{}"); c[s.id] = d.number_of_seasons; localStorage.setItem('dw-temps', JSON.stringify(c)); }
+    if(d.number_of_seasons && shows.some(x=> x.id === s.id)){ const c = JSON.parse(localStorage.getItem('dw-temps') || "{}"); c[s.id] = d.number_of_seasons; localStorage.setItem('dw-temps', JSON.stringify(c)); }
     preencherDetalhes(s, d, media);
   }catch(e){}
 }
 function preencherDetalhes(s, d, media){
   const set = (id, v)=>{ const el = document.getElementById(id); if(el && v){ el.hidden = false; el.querySelector('dd').textContent = v; } };
-  set('fxSit', SITUACAO[d.status] || "");
+  fxSituacao = situacaoBR(d, media);
+  set('fxSit', media === "tv" && fxSituacao.k === "saiu" ? (SITUACAO[d.status] || fxSituacao.t) : fxSituacao.t);
+  pintarAcoesFicha();
+  const tr = (d.videos?.results || []).find(v=> v.site === "YouTube" && v.type === "Trailer"), tb = document.querySelector('.fx-notas.pub');
+  if(tr && tb && !tb.querySelector('.fx-trailer')) tb.insertAdjacentHTML('beforeend', `<a class="fx-trailer" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${esc(tr.key)}"><small>Trailer</small><b>Ver no YouTube</b></a>`);
   if(media === "tv" && d.number_of_seasons) set('fxDur', [plural(d.number_of_seasons, "temporada", "temporadas"), d.number_of_episodes ? plural(d.number_of_episodes, "episódio", "episódios") : "", (d.episode_run_time || [])[0] ? `${d.episode_run_time[0]} min cada` : ""].filter(Boolean).join(" · "));
   if(media === "movie" && d.runtime) set('fxDur', `${Math.floor(d.runtime / 60) ? Math.floor(d.runtime / 60) + " h " : ""}${d.runtime % 60} min`);
   if(d.overview && !s.resumo){ const r = document.getElementById('fxResumo'); if(r){ r.textContent = d.overview; r.classList.remove('muted'); } }
@@ -41,6 +45,27 @@ function preencherDetalhes(s, d, media){
   set('fxEstreia', est ? new Date(est + "T12:00").toLocaleDateString("pt-BR", { day:"numeric", month:"long", year:"numeric" }) : "");
   set('fxClassif', classif ? (/^\d+$/.test(classif) ? `${classif} anos` : classif === "L" ? "Livre" : classif) : "");
   set('fxIdioma', idioma ? idioma[0].toUpperCase() + idioma.slice(1) : "");
+}
+/* Situação no Brasil. Filme: datas do TMDB para o Brasil. Série: o TMDB só tem a estreia original, então não prometo data daqui. */
+let fxSituacao = null;
+const dataLonga = d=> new Date(d + "T12:00").toLocaleDateString("pt-BR", { day:"numeric", month:"long", year:"numeric" });
+function situacaoBR(d, media){
+  const hoje = diaLocal();
+  if(media === "tv"){ const x = d.first_air_date; return !x ? { k:"sem", t:"Sem data de estreia" } : x > hoje ? { k:"futuro", t:`Estreia em ${dataLonga(x)}` } : { k:"saiu", t:"Já estreou" }; }
+  const br = ((d.release_dates?.results || []).find(x=> x.iso_3166_1 === "BR")?.release_dates || []).filter(x=> x.type !== 1).map(x=> (x.release_date || "").slice(0, 10)).filter(Boolean).sort()[0];
+  if(br) return br > hoje ? { k:"futuro", t:`No Brasil em ${dataLonga(br)}` } : { k:"saiu", t:"Já saiu no Brasil" };
+  if(d["watch/providers"]?.results?.BR) return { k:"saiu", t:"Já saiu no Brasil" };
+  const x = d.release_date;
+  if(x && x < `${Number(hoje.slice(0, 4)) - 1}${hoje.slice(4)}`) return { k:"saiu", t:`Lançado em ${x.slice(0, 4)}` };   // mais de um ano: o TMDB costuma não ter a data brasileira
+  return { k:"sem", t:"Sem data no Brasil" };
+}
+function pintarAcoesFicha(){
+  const box = document.querySelector('.fx-ac'), s = fichaAtual; if(!box || !s) return;
+  const k = fxSituacao?.k || "", av = s.tmdbId && (avisos || []).some(a=> a.tmdb_id === Number(s.tmdbId) && a.tmdb_media === s.tmdbMedia && a.ativo);
+  const add = (st, t, c)=> `<button type="button" class="btn ${c}" data-fx-add="${st}">${t}</button>`;
+  box.innerHTML = add("Quero assistir", "Quero ver", "btn-primary") + (k === "futuro" ? `<button type="button" class="btn btn-ghost" data-fx-avisar aria-pressed="${!!av}">${SINO}${av ? "Aviso ligado" : "Avisar na estreia"}</button>`
+    : k === "sem" ? `<p class="cm-p">Quando sair a data, ela aparece aqui.</p>` : `<div class="fx-ac2">${add("Assistindo", "Estou vendo", "btn-ghost")}${add("Concluída", "Já vi", "btn-ghost")}</div>`)
+    + (s._sug ? `<button type="button" class="dc-link" data-fx-nao>Não é para mim</button>` : "");
 }
 function paraHojeHTML(s, publico){
   if(!s.cls) return "";
@@ -77,9 +102,9 @@ function fichaHTML(s, publico){
         ${(s.streaming || []).length ? `<div class="fx-streams">${s.streaming.map(x=> linkServico(x, s.titulo)).join("")}</div>` : ""}
       </div>
     </div>
-    ${publico ? "" : `<div class="fx-stl"><label class="fx-stsel"><span class="sr-only">Status</span><span aria-hidden="true">Status:</span><select id="fxStSel" aria-label="Status">${STATUS_FICHA.filter(x=> !(tipo === "Filme" && x === "Aguardando Nova Temporada")).map(x=> `<option value="${esc(x)}" ${s.status === x ? "selected" : ""}>${esc(statusLabel(x))}</option>`).join("")}</select><svg class="svc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></label>${lists.length ? `<span class="fx-lsel2 btn btn-ghost"><svg class="svc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>Lista<select id="fxLista2" aria-label="Adicionar a uma lista"><option value="">Adicionar a uma lista</option>${lists.map(l=> `<option value="${l.id}" ${l.showIds.includes(s.id) ? "disabled" : ""}>${esc(l.nome)}${l.showIds.includes(s.id) ? " (já está)" : ""}</option>`).join("")}</select></span>` : `<button type="button" class="btn btn-ghost fx-lsel2" data-nav-ir="listas" data-fx-fechar><svg class="svc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Lista</button>`}</div>
+    ${publico ? (document.body.dataset.mode === "app" ? `${s.motivo ? `<p class="fx-mot">${esc(s.motivo)}</p>` : ""}<div class="fx-ac"></div>` : "") : `<div class="fx-stl"><label class="fx-stsel"><span class="sr-only">Status</span><span aria-hidden="true">Status:</span><select id="fxStSel" aria-label="Status">${STATUS_FICHA.filter(x=> !(tipo === "Filme" && x === "Aguardando Nova Temporada")).map(x=> `<option value="${esc(x)}" ${s.status === x ? "selected" : ""}>${esc(statusLabel(x))}</option>`).join("")}</select><svg class="svc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></label>${lists.length ? `<span class="fx-lsel2 btn btn-ghost"><svg class="svc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>Lista<select id="fxLista2" aria-label="Adicionar a uma lista"><option value="">Adicionar a uma lista</option>${lists.map(l=> `<option value="${l.id}" ${l.showIds.includes(s.id) ? "disabled" : ""}>${esc(l.nome)}${l.showIds.includes(s.id) ? " (já está)" : ""}</option>`).join("")}</select></span>` : `<button type="button" class="btn btn-ghost fx-lsel2" data-nav-ir="listas" data-fx-fechar><svg class="svc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Lista</button>`}</div>
     ${(()=>{ const em = lists.filter(l=> l.showIds.includes(s.id)).map(l=> esc(l.nome)); return em.length ? `<p class="fx-em">Está em: ${em.join(", ")}</p>` : ""; })()}`}
-    <div class="fx-notas">
+    <div class="fx-notas ${publico ? "pub" : ""}">
       <div><small>Nota no TMDB</small><b>${temNota ? `★ ${Number(s.nota).toFixed(1).replace(".", ",")}` : "Sem nota"}</b></div>
       ${publico ? "" : `<div class="fx-nota-minha"><small id="fxMinhaLab">Sua nota</small><span class="stars-in" role="radiogroup" aria-labelledby="fxMinhaLab">${estrelas}</span></div>`}
     </div>
@@ -89,10 +114,7 @@ function fichaHTML(s, publico){
     <p class="fx-resumo ${s.resumo ? "" : "muted"}" id="fxResumo">${s.resumo ? esc(s.resumo) : "Sem resumo ainda."}</p>
     <button type="button" class="fx-mais" id="fxLerMais" hidden>Ler mais</button>
     <dl class="fx-ft fx-sobre">${lin("fxCri", "Criação", "")}${lin("fxElenco", "Elenco", "")}${lin("fxEstreia", "Estreia", "")}${lin("fxClassif", "Classificação", "")}${lin("fxIdioma", "Idioma", "")}</dl>
-    ${publico ? "" : `<div id="fxComum"></div>
-    <h3 class="fx-sec" id="fxStLab">Status</h3>
-    <div class="chip-group" id="fxStatus" role="radiogroup" aria-labelledby="fxStLab">${STATUS_FICHA.filter(x=> !(tipo === "Filme" && x === "Aguardando Nova Temporada")).map(x=>
-      `<button type="button" class="chip ${s.status === x ? "on" : ""}" role="radio" aria-checked="${s.status === x}" data-st="${esc(x)}">${esc(statusLabel(x))}</button>`).join("")}</div>`}
+    ${publico ? "" : `<div id="fxComum"></div>`}
     <div class="fx-dados"></div>
     ${publico ? "" : `<div class="fx-rod">
       <button type="button" class="btn btn-ghost" id="fxCorrigir"><svg class="svc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Corrigir dados</button>
@@ -114,7 +136,7 @@ function abrirFicha(s, origem, { publico = false } = {}){
     corpo: fichaHTML(atual, publico),
     botoes: [],
     foco: "fechar",
-    aoAbrir: corpo=> { ajustarLerMais(corpo); buscarTemporadas(atual); if(!publico) ligarAcoesFicha(corpo, atual, origem); }
+    aoAbrir: corpo=> { fxSituacao = null; if(publico) pintarAcoesFicha(); ajustarLerMais(corpo); buscarTemporadas(atual); if(!publico) ligarAcoesFicha(corpo, atual, origem); }
   });
 }
 function abrirCorrigir(s, origem){
@@ -145,18 +167,18 @@ function ligarAcoesFicha(corpo, s, origem){
     if(cm){ dlg.corpo.querySelector('#fxComum')?.replaceWith(cm); }
     ligarAcoesFicha(dlg.corpo, novo, origem); dlg.ov.querySelector('.modal').scrollTop = y; };
   window._fxReabrir = reabrir;
-  corpo.querySelector('#fxStSel')?.addEventListener('change', ev=>{ corpo.querySelector(`#fxStatus .chip[data-st="${CSS.escape(ev.target.value)}"]`)?.click(); });
   corpo.querySelector('#fxCorrigir')?.addEventListener('click', ()=> abrirCorrigir(s, origem));
   corpo.querySelector('#fxIrEps')?.addEventListener('click', ()=> document.getElementById('fxEps')?.scrollIntoView({ behavior:"smooth", block:"start" }));
-  corpo.querySelectorAll('#fxStatus .chip').forEach(c=> c.onclick = async ()=>{
-    if(c.dataset.st === s.status) return;
+  const stSel = corpo.querySelector('#fxStSel');
+  if(stSel) stSel.onchange = async ()=>{
+    if(stSel.value === s.status) return;
     const antes = s.status;
-    const novo = await salvarCampos(s.id, { status: c.dataset.st });
+    const novo = await salvarCampos(s.id, { status: stSel.value });
     if(novo){
-      reabrir(novo); dlg.corpo.querySelector(`#fxStatus .chip[data-st="${CSS.escape(novo.status)}"]`)?.focus();
+      reabrir(novo); dlg.corpo.querySelector('#fxStSel')?.focus({ preventScroll:true });
       showToast(`Status: ${statusLabel(novo.status)}`, { acao:"Desfazer", ms:6000, onAcao: async ()=>{ const v = await salvarCampos(s.id, { status: antes }); if(v){ if(dlg.ov.classList.contains('open')) reabrir(v); showToast("Status voltou para " + statusLabel(antes)); } } });
-    }
-  });
+    }else stSel.value = s.status;
+  };
   const ep = corpo.querySelector('#fxMaisEp');
   if(ep) ep.onclick = async ()=>{
     const antes = { episodio: s.episodio ?? null, temporada: s.temporada ?? null, status: s.status };

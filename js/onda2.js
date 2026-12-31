@@ -3,7 +3,7 @@
 
 const lerLS2 = (k, def)=>{ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; }catch(e){ return def; } };
 const gravarLS2 = (k, v)=>{ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
-const hoje2 = ()=> new Date().toISOString().slice(0,10);
+const hoje2 = ()=> diaLocal();
 const MIN_TITULOS = 5;
 const ENERGIA_TXT = { baixa:"leves", media:"leves e médios", alta:"de todos os tipos, os que pedem foco primeiro" };
 
